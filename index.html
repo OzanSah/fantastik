@@ -11,7 +11,7 @@
   <script src="players.js" defer></script>
   <script src="data/wikidata_player_catalog.js" defer></script>
   <script src="data/openfootballbase_player_catalog.js?v=ea-fc27-ratings-4" defer></script>
-  <script src="app.js?v=pool-ea-rating-bands-19" defer></script>
+  <script src="app.js?v=pool-ea-rating-bands-20" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -37,6 +37,7 @@
       <nav class="tabs" aria-label="Oyun bölümleri">
         <button class="tab is-active" data-tab="match" type="button"><span>01</span> Futbolcu maçı</button>
         <button class="tab" data-tab="rules" type="button"><span>02</span> Kural tablosu</button>
+        <button class="tab" data-tab="records" type="button"><span>03</span> Rekorlar</button>
       </nav>
 
       <section id="matchTab" class="tab-panel is-active">
@@ -94,6 +95,15 @@
           <div class="panel rules-card"><p class="eyebrow">4 TAHMİN HAKKI</p><h3>Sıra katılımcılar arasında döner.</h3><div class="rules-table"><div class="rules-row rules-head"><span>Hak</span><span>Sıra</span><span>İpucusuz</span><span>Ek ipucuyla</span></div><div class="rules-row"><span>1</span><span>İlk katılımcı</span><b>10</b><span>—</span></div><div class="rules-row"><span>2</span><span>Sıradaki</span><b>9</b><b>7</b></div><div class="rules-row"><span>3</span><span>Sıradaki</span><b>6</b><b>4</b></div><div class="rules-row"><span>4</span><span>Sıradaki</span><b>3</b><b>1</b></div><div class="rules-row"><span>Son</span><span>Tur biter</span><b>0</b><span>—</span></div></div><p class="micro-copy">Başlangıç ipucu ücretsizdir. Ek ipucu o tahmin hakkından 2 puan düşürür. Pas veya yanlış cevap sırayı geçirir.</p></div>
           <div class="panel rules-card rating-card"><p class="eyebrow">BİLİNİRLİK RATING’İ</p><h3>Genel tanınırlık ölçeği</h3><div class="rating-list"><div><b>10</b><span>Futbol takip etmeyenlerin bile çoğunun tanıyacağı dünya çapında ikon</span></div><div><b>9</b><span>Dünya çapında çok tanınan yıldız; büyük turnuva, ödül veya kulüp başarılarıyla öne çıkmış</span></div><div><b>8</b><span>Uluslararası düzeyde tanınan üst düzey oyuncu; büyük lig veya millî takımda iz bırakmış</span></div><div><b>7</b><span>Futbolu düzenli takip edenlerin çoğunun tanıyacağı; güçlü lig veya kulüpte öne çıkmış</span></div><div><b>6</b><span>Kendi ülkesi veya bölgesinde iyi tanınan; uluslararası bilinirliği daha sınırlı</span></div><div><b>5</b><span>Futbol meraklılarının bir bölümünün tanıyacağı; önemli bir kulüp ya da dönemde iz bırakmış. Sabit ★ ve ×2 puan.</span></div><div><b>4</b><span>Belirli lig, kulüp veya taraftar çevresinde tanınan. Yanıp sönen ★ ve ×5 puan.</span></div><div><b>3</b><span>İlgili ülkenin ligi veya kulüp tarihini yakından izleyenlerin tanıyacağı. Yanıp sönen ★ ve ×5 puan.</span></div><div><b>2</b><span>Dar bir futbol çevresinde bilinen; genel havuzda zorlayıcı profil. Yanıp sönen ★ ve ×5 puan.</span></div><div><b>1</b><span>Çok az kişinin tanıyacağı; niş veya yerel düzeyde bilinen. Yanıp sönen ★ ve ×5 puan.</span></div></div><p class="micro-copy">Rating hedef kitleye göre değişir; ülke veya aktiflik tek başına rating’i belirlemez. 6–10 normal puan değerinde oynanır. Admin yıldızlı sorular için EA FC genel puanını yalnızca ek referans olarak kullanabilir; yıldız kararını aile hedef kitlesine göre verir.</p></div>
           <div class="panel rules-card clue-card"><p class="eyebrow">4 İPUCU · ZORDAN KOLAYA</p><h3>Bir profil nasıl açılır?</h3><div class="clue-preview-row"><b>01</b><span>Başlangıç ipucu</span><strong>10</strong></div><div class="clue-preview-row"><b>02</b><span>Ek ipucu</span><strong>−2</strong></div><div class="clue-preview-row"><b>03</b><span>Ek ipucu</span><strong>−2</strong></div><div class="clue-preview-row"><b>04</b><span>Son ipucu</span><strong>−2</strong></div><p class="micro-copy">Kulüp geçmişini doğrulamak için tercih edilen kaynak: Transfermarkt.</p></div>
+        </div>
+      </section>
+
+      <section id="recordsTab" class="tab-panel">
+        <div class="lab-intro"><div><p class="eyebrow">MAÇ GEÇMİŞİ</p><h2>En yüksek skorlar</h2></div><p>Maç bitince oyuncu skorları tarih ve saatle kaydedilir. Kayıtlar bu tarayıcıda saklanır.</p></div>
+        <div class="panel high-score-panel">
+          <div class="high-score-head"><span>Oyuncu</span><span>Puan</span><span>Maçın bittiği zaman</span></div>
+          <div id="highScoreRows" class="high-score-rows"></div>
+          <p id="highScoreEmpty" class="micro-copy">Henüz tamamlanmış maç yok. İlk maçtan sonra skorlar burada görünür.</p>
         </div>
       </section>
     </main>

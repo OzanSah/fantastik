@@ -7,6 +7,7 @@
   const CUSTOM_KEY = 'kariyer-avi-custom-profiles-v1';
   const MATCH_SIZE_KEY = 'kariyer-avi-match-size-v1';
   const PLAYER_COUNT_KEY = 'kariyer-avi-player-count-v1';
+  const HIGH_SCORES_KEY = 'futbolcu-tahmin-high-scores-v1';
 
   let savedProfiles = readSaved();
   let previousId = null;
@@ -252,11 +253,28 @@
     $('#gameMessage').textContent='';$('#nextRound').classList.remove('is-hidden');$('#nextRound').textContent=match.round+1>=match.total?'Maç sonucunu gör':'Sonraki futbolcu →';renderScoreRows();
   }
   function finishMatch(){
+    saveMatchHighScores();
     const high=Math.max(...match.scores),winners=match.names.filter((_,index)=>match.scores[index]===high);
     const result=winners.length>1?'Maç berabere bitti.':`${winners[0]} maçı kazandı.`;
     const scoreLines=match.names.map((name,index)=>`${esc(name)}: ${match.scores[index]}`).join(' · ');
     $('#roundResult').classList.remove('is-hidden');$('#roundResult').innerHTML=`<h3>${esc(result)}</h3><p>Final skoru: ${scoreLines}</p><button id="restartMatch" class="button button-primary" type="button">Yeni maç başlat <span>↻</span></button>`;
     $('#roundLabel').textContent='MAÇ TAMAMLANDI';$('#turnName').textContent='Maç tamamlandı';$('#availablePoints').textContent='—';$('#clueNumber').textContent='SONUÇ';$('#bonusStar').classList.add('is-hidden');$('#clueText').textContent='Tüm katılımcıların puanları toplandı.';$('#gameHintList').innerHTML='';$('#guessForm').classList.add('is-hidden');$('#requestHint').classList.add('is-hidden');$('#passTurn').classList.add('is-hidden');$('#nextRound').classList.add('is-hidden');$('#endMatch').textContent='Yeni maç';$('#restartMatch').addEventListener('click',resetMatch);renderScoreRows();
+  }
+  function readHighScores(){try{return JSON.parse(localStorage.getItem(HIGH_SCORES_KEY)||'[]').filter(row=>row&&typeof row.name==='string'&&Number.isFinite(Number(row.score))&&Number.isFinite(Date.parse(row.completedAt)));}catch{return [];}}
+  function saveMatchHighScores(){
+    if(match.highScoresSaved)return;
+    const completedAt=new Date().toISOString();
+    const rows=readHighScores();
+    match.names.forEach((name,index)=>rows.push({name,score:match.scores[index],rounds:match.total,completedAt}));
+    rows.sort((a,b)=>Number(b.score)-Number(a.score)||new Date(b.completedAt)-new Date(a.completedAt));
+    try{localStorage.setItem(HIGH_SCORES_KEY,JSON.stringify(rows.slice(0,100)));}catch{}
+    match.highScoresSaved=true;
+    renderHighScores();
+  }
+  function renderHighScores(){
+    const rows=readHighScores();
+    $('#highScoreRows').innerHTML=rows.map((row,index)=>`<div class="high-score-row"><span class="high-score-name"><b>${index+1}</b>${esc(row.name)}</span><strong>${Number(row.score)}</strong><time datetime="${esc(row.completedAt)}">${esc(new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(row.completedAt)))}</time></div>`).join('');
+    $('#highScoreEmpty').classList.toggle('is-hidden',rows.length>0);
   }
   function resetMatch(){match=null;$('#gamePanel').classList.add('is-hidden');$('#setupPanel').classList.remove('is-hidden');$('#endMatch').textContent='Maçı bitir';$('#guessForm').classList.remove('is-hidden');$('#passTurn').classList.remove('is-hidden');$('#roundResult').classList.add('is-hidden');$('#playerCount').value='2';renderPlayerInputs(2);}
   $('#startMatch').addEventListener('click',beginMatch);
@@ -278,4 +296,5 @@
 
   const rounds=localStorage.getItem(MATCH_SIZE_KEY);if(rounds&&['5','10'].includes(rounds))$('#roundCount').value=rounds;
   const savedPlayerCount=localStorage.getItem(PLAYER_COUNT_KEY);if(savedPlayerCount&&['1','2','3','4'].includes(savedPlayerCount)){$('#playerCount').value=savedPlayerCount;renderPlayerInputs(Number(savedPlayerCount));}
+  renderHighScores();
 })();

@@ -12,6 +12,8 @@ Rating kararları admin tarafından, maç sırasında oyuncuya gösterilmeden ve
 
 Emekli oyuncu sınırı kariyer geçmişindeki kulüp dönemlerinden tahmin edilir: açık bitiş tarihi olan kayıtlar emekli sayılmaz; son kayıtlı kulüp dönemi 2020 veya daha eski bitenler emekli kabul edilir. Bu profiller 5 turluk maçta en fazla 1, 10 turluk maçta en fazla 2 kez seçilir. Kaynak kariyer geçmişi eksik olabileceğinden bu, kesin emeklilik doğrulaması değildir.
 
+Tamamlanan maçlardaki oyuncu puanları tarih ve saat ile en iyi 100 skor listesine eklenir. Skor tablosu bu tarayıcının `localStorage` alanında tutulur; GitHub Pages üzerinde oyuncular arasında cihazlar arası ortak kayıt yapılmaz.
+
 ## Soru havuzunu düzenleme
 
 Elle hazırlanan başlangıç profilleri `players.js` dosyasındadır. Wikidata kataloğu `data/wikidata_player_catalog.json`, OpenFootballBase kataloğu `data/openfootballbase_player_catalog.json` içindedir; tarayıcı sürümleri aynı adlı `.js` dosyalarıdır. Oyun, en az dört kulüp geçmişi olan kayıtları kullanır.
