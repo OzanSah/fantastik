@@ -8,6 +8,7 @@
   const MATCH_SIZE_KEY = 'kariyer-avi-match-size-v1';
   const PLAYER_COUNT_KEY = 'kariyer-avi-player-count-v1';
   const HIGH_SCORES_KEY = 'futbolcu-tahmin-high-scores-v1';
+  const excludedNames = new Set((window.PLAYER_EXCLUDED_NAMES||[]).map(normalized));
 
   let savedProfiles = readSaved();
   let previousId = null;
@@ -37,7 +38,7 @@
       }
       profiles.set(key,merged);
     }
-    return [...profiles.values()].map(profile=>refreshCatalogClues(profile));
+    return [...profiles.values()].filter(profile=>!excludedNames.has(normalized(profile.name))).map(profile=>refreshCatalogClues(profile));
   }
   function refreshCatalogClues(profile){
     const career=profile.career||[];
