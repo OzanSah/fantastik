@@ -1,4 +1,4 @@
-name,source_id,reason,ea_ovr,birth_place,country
+﻿name,source_id,reason,ea_ovr,birth_place,country
 Aaron Ramsey,Q213427,EA FC OVR 74 ve altı,69,"Caerphilly, Wales",Galler
 Aaron Tshibola,Q18128872,EA FC OVR 74 ve altı,64,"Beckton, Newham, England",
 Abass Issah,Q42308117,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Asokwa, Ghana",Gana
@@ -7,7 +7,6 @@ Abdelhamid Sabiri,Q28549795,EA FC OVR 74 ve altı,70,"Goulmima, Errachidia Provi
 Abdelkader Ghorab,Q80252744,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Hachem, Algeria",Cezayir
 Abdelkader Morcely,Q62109747,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Sidi Bel Abbès, Algeria",
 Abdelkrim Zouari,Q52444489,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Saïda, Algeria",Cezayir
-Abderrazak Hamdallah,Q2821281,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),76,"Safi, Morocco",Fas
 Abdou Diallo,Q18685713,EA FC OVR 74 ve altı,68,"Tours, Indre-et-Loire, France",
 Abdoulaye Cissé,Q18748206,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Conakry, Guinea",Gine
 Abdoul Bandaogo,Q100253380,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Ouagadougou, Burkina Faso",Burkina Faso
@@ -82,7 +81,6 @@ Andrea Seculin,Q743763,EA FC OVR 74 ve altı,65,"Gorizia, Italy",İtalya
 Andreas Karo,Q50425024,Asya doğumlu; Türkiye/Japonya/Kore/Avustralya/İran istisnası dışında,,"Nicosia, Cyprus",Kıbrıs
 André Duarte,Q114435945,EA FC OVR 74 ve altı,66,"Sacavém, Portugal",Portekiz
 Andrei Alba,Q27929640,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Engenho Velho, Brazil",Brezilya
-Andrei Girotto,Q18275387,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),78,"Bento Gonçalves, Brazil",Brezilya
 André Luis,Q30932041,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Santarém, Brazil",Brezilya
 Andrés Chávez,Q5675665,EA FC OVR 74 ve altı,69,"Salto, Argentina",Arjantin
 Andrés Felipe Roa,Q8198873,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Sabanalarga, Colombia",Kolombiya
@@ -93,7 +91,6 @@ Andrigo,Q23007617,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariye
 Andrija Novakovich,Q19613910,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Muskego, Wisconsin, United States",Amerika Birleşik Devletleri
 Andriy Yarmolenko,Q310328,EA FC OVR 74 ve altı,73,"Leningrad, Russian SFSR, Soviet Union",Ukrayna
 Andy Dallas,Q61450661,EA FC OVR 74 ve altı,62,"Glasgow, Scotland",Birleşik Krallık
-Ángel Correa,Q10855654,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),78,"Rosario, Santa Fe, Argentina",Arjantin
 Ângelo Neto,Q29043251,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Junqueirópolis, Brazil",Brezilya
 Ian Hoffmann,Q98743313,EA FC OVR 74 ve altı,64,"Wilton, Connecticut, United States",
 Anthony Okpotu,Q50270731,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Makurdi, Nigeria",
@@ -318,7 +315,6 @@ Emerson Sheik,Q59870,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kar
 Emiliano Sala,Q31442,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Cululú, Argentina",
 Emmanuel Latte Lath,Q27062813,EA FC OVR 74 ve altı | Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),70,"Marcory, Abidjan, Ivory Coast",Fildişi Sahili
 Enda Stevens,Q218987,EA FC OVR 74 ve altı,64,"Dublin, Ireland",İrlanda
-Endrick,Q28606367,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),79,"Santana, Brazil",Malezya
 Enner Valencia,Q2843080,EA FC OVR 74 ve altı,73,"San Lorenzo, Ecuador",Ekvador
 Enzo Pérez,Q926353,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Maipú, Argentina",Arjantin
 Enzo Roco,Q948512,EA FC OVR 74 ve altı,68,"Ovalle, Chile",Şili
@@ -332,7 +328,6 @@ Esteban Burgos,Q21207416,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle
 Ettore Gliozzi,Q18686371,EA FC OVR 74 ve altı,68,"Siderno, Italy",İtalya
 Eugenio Isnaldo,Q16236219,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Rosario, Argentina",Arjantin
 Everaldo,Q56085312,EA FC OVR 74 ve altı | Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),73,"Olinda, Brazil",Brezilya
-Éver Banega,Q19392,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),76,"Rosario, Argentina",Arjantin
 Everton,Q28714652,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Maceió, Brazil",Brezilya
 Everton Luiz,Q5852801,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Porto Alegre, Brazil",Brezilya
 Ezekiel Henty,Q16235357,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Lagos, Nigeria",Nijerya
@@ -392,7 +387,6 @@ Franco Soldano,Q17364520,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle
 Frank Castañeda,Q51436128,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Cali, Colombia",Kolombiya
 Franko Kovačević,Q55584713,EA FC OVR 74 ve altı,67,"Koprivnica, Croatia",Hırvatistan
 Frédéric Veseli,Q3090268,EA FC OVR 74 ve altı,68,"Renens, Switzerland",
-Gabriel Ávalos,Q14592575,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),76,"Hohenau, Paraguay",Paraguay
 Gabriel Carabajal,Q5873250,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,Argentina,Arjantin
 Gabriel Charpentier,Q100919546,EA FC OVR 74 ve altı,65,"Pointe Noire, Republic of the Congo",Kongo
 Gabriel Compagnucci,Q60734676,EA FC OVR 74 ve altı | Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),67,"Monte Buey, Argentina",Arjantin
@@ -430,7 +424,6 @@ Gilberto,Q16337517,EA FC OVR 74 ve altı,70,"Campinas, Brazil",Brezilya
 Giorgi Aburjania,Q3779845,Asya doğumlu; Türkiye/Japonya/Kore/Avustralya/İran istisnası dışında,,"Tbilisi, Georgia",Gürcistan
 Giorgi Kvilitaia,Q10554806,EA FC OVR 74 ve altı | Asya doğumlu; Türkiye/Japonya/Kore/Avustralya/İran istisnası dışında,70,"Abasha, Georgia",Gürcistan
 Giorgi Ts'it'aishvili,Q55108591,EA FC OVR 74 ve altı | Asya doğumlu; Türkiye/Japonya/Kore/Avustralya/İran istisnası dışında,74,"Rishon LeZion, Israel",Gürcistan
-Giovani Lo Celso,Q20743436,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),80,"Rosario, Argentina",
 Giovanni,Q64056,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Sorocaba, Brazil",Brezilya
 Giovanni Pavani,Q123698768,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Catanduva, Brazil",
 Giovanny,Q22162729,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"São Paulo, Brazil",Brezilya
@@ -654,7 +647,6 @@ Kevin Kurányi,Q152968,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle k
 Kevin Long,Q6396794,EA FC OVR 74 ve altı,67,"Cork, Ireland",İrlanda
 Kevin Ramírez,Q16586609,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Rivera, Uruguay",Uruguay
 Kévin Rodrigues,Q6453723,EA FC OVR 74 ve altı,72,"Bayonne, France",Portekiz
-Khvicha Kvaratskhelia,Q61780902,Asya doğumlu; Türkiye/Japonya/Kore/Avustralya/İran istisnası dışında,89,"Tbilisi, Georgia",Gürcistan
 Klaus Gjasula,Q20631116,EA FC OVR 74 ve altı,67,"Tirana, Albania",
 Konrad Michalak,Q29002812,EA FC OVR 74 ve altı,67,"Szprotawa, Poland",Polonya
 Koro Koné,Q526140,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Abidjan, Ivory Coast",Fildişi Sahili
@@ -860,7 +852,6 @@ Muralha,Q3867353,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer
 Musashi Suzuki,Q6940160,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Montego Bay, Jamaica",Japonya
 Musa Tarabin,Q28736621,Asya doğumlu; Türkiye/Japonya/Kore/Avustralya/İran istisnası dışında,,"Shaqib al-Salam, Israel",
 Naby Keïta,Q17325280,EA FC OVR 74 ve altı,72,"Conakry, Guinea",Gine
-Nahuel Molina,Q22082590,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),77,"Embalse, Córdoba, Argentina",Arjantin
 Nantawat Suankaew,Q43029831,Asya doğumlu; Türkiye/Japonya/Kore/Avustralya/İran istisnası dışında,,"Krabi, Thailand",Tayland
 Nassim Yettou,Q27995770,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"El Biar, Algeria",Cezayir
 Nathan,Q18278583,EA FC OVR 74 ve altı | Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),67,"São Paulo, Brazil",Brezilya
@@ -938,7 +929,6 @@ Ratinho,Q80674429,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariye
 Raúl,Q11576,EA FC OVR 74 ve altı,66,"Madrid, Spain",İspanya
 Raúl Bobadilla,Q562840,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Formosa, Argentina",Paraguay
 Raúl Fernández,Q921663,EA FC OVR 74 ve altı,71,"Bilbao, Spain",İspanya
-Raúl Jiménez,Q1925465,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),78,"Tepeji, Hidalgo, Mexico",Meksika
 Ravanelli,Q23893632,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Campinas, Brazil",Brezilya
 Reginaldo,Q19519836,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Salvador, Brazil",Brezilya
 Reis,Q111038825,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Capitão Poço, Brazil",Brezilya
@@ -955,12 +945,10 @@ Roberto Ayala,Q189535,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle ka
 Robert Taylor,Q16990830,EA FC OVR 74 ve altı,65,"Kuopio, Finland",Finlandiya
 Robert Žulj,Q701472,EA FC OVR 74 ve altı,73,"Wels, Austria",Avusturya
 Robi Levkovich,Q7352177,Asya doğumlu; Türkiye/Japonya/Kore/Avustralya/İran istisnası dışında,,"Ramat Gan, Israel",İsrail
-Rodinei,Q20048828,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),77,"Tatuí, Brazil",Brezilya
 Rodrigo Aguirre,Q2070073,EA FC OVR 74 ve altı,72,"Montevideo, Uruguay",Uruguay
 Rodrigo Alborno,Q3180331,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Asunción, Paraguay",Paraguay
 Rodrigo Ayala,Q23668692,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Berazategui, Argentina",Arjantin
 Rodrigo Contreras,Q10862202,EA FC OVR 74 ve altı,72,"Tucumán, Argentina",Arjantin
-Rodrigo De Paul,Q6110670,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),83,"Sarandí, Buenos Aires, Argentina",Arjantin
 Rodrigo Pérez,Q124630800,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Montevideo, Argentina",Uruguay
 Rodrigo Pollero,Q47216762,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"San José de Mayo, Uruguay",Uruguay
 Rodrigo Rivas,Q42759359,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Bajo Baudó, Colombia",Kolombiya
@@ -1060,7 +1048,6 @@ Victor Adeboyejo,Q18637068,EA FC OVR 74 ve altı,64,"Ibadan, Nigeria",Nijerya
 Victor Andrade,Q886577,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Aracaju, Brazil",Brezilya
 Víctor Ayala,Q4016732,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Eusebio Ayala, Paraguay",Paraguay
 Victor Braga,Q29043238,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Salvador, Brazil",Brezilya
-Victor Da Silva,Q15920500,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),76,"Cuiabá, Brazil",Brezilya
 Victor Mansaray,Q19666882,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Freetown, Sierra Leone",
 Vincent Sasso,Q3559838,EA FC OVR 74 ve altı,73,"Saint-Cloud, France",Fransa
 Vinícius Popó,Q62022586,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"São José do Rio Preto, Brazil",Brezilya
@@ -1094,14 +1081,12 @@ Will Norris,Q20127963,EA FC OVR 74 ve altı,64,"Watford, England",İngiltere
 Wilmar Jordán,Q8022688,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Medellín, Colombia",Kolombiya
 Yac Magagi,Q42756313,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Niamey, Niger",Nijer
 Yanis Rahmani,Q20492585,EA FC OVR 74 ve altı,65,"Champigny-sur-Marne, France",Fransa
-Yassine Bounou,Q3571952,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),82,"Montreal, Quebec, Canada",Fas
 Yaw Yeboah,Q20056623,EA FC OVR 74 ve altı,69,"Accra, Ghana",Gana
 Ygor Vinhas,Q125823314,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Paracatu, Brazil",Brezilya
 Yonathan Andía,Q52589318,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Santa Bárbara, Chile",Şili
 Yony González,Q19968627,EA FC OVR 74 ve altı | Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),68,"Medellín, Colombia",Kolombiya
 Yordrak Namuangrak,Q8055301,Asya doğumlu; Türkiye/Japonya/Kore/Avustralya/İran istisnası dışında,,"Roi Et, Thailand",Tayland
 Yorleys Mena,Q16650887,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Apartadó, Colombia",Kolombiya
-Yossi Benayoun,Q189449,Asya doğumlu; Türkiye/Japonya/Kore/Avustralya/İran istisnası dışında,,"Dimona, Israel",İsrail
 Youssouf Oumarou,Q16920341,EA FC OVR 74 ve altı | Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),61,"Niamey, Niger",Nijer
 Youssouph Cheikh Sylla,Q109755980,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Mbacké, Senegal",Senegal
 Ytalo,Q4023127,Amerika/Afrika doğumlu; örnek EA Avrupa kulüpleriyle kariyer eşleşmesi yok (yaklaşık filtre),,"Maceió, Brazil",Brezilya

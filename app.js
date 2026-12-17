@@ -8,11 +8,91 @@
   const MATCH_SIZE_KEY = 'kariyer-avi-match-size-v1';
   const PLAYER_COUNT_KEY = 'kariyer-avi-player-count-v1';
   const HIGH_SCORES_KEY = 'futbolcu-tahmin-high-scores-v1';
+  const LANGUAGE_KEY = 'futbolcu-tahmin-language-v1';
   const excludedNames = new Set((window.PLAYER_EXCLUDED_NAMES||[]).map(normalized));
 
+  let language = localStorage.getItem(LANGUAGE_KEY)==='en'?'en':'tr';
   let savedProfiles = readSaved();
   let previousId = null;
   let match = null;
+  let roundTimerInterval = null;
+  const messages={
+    tr:{player:'Oyuncu',round:'TUR {n} / {total}',clue:'İPUCU {n}',guessPlaceholder:'Oyuncunun adını yaz…',timeLeft:'Kalan süre',correctTitle:'{name} doğru bildi!',correctCopy:'{score} puan kazandı.{bonus}',bonusCopy:' Rating bonusu: ×{multiplier}.',wrong:'“{guess}” doğru değil.',nextTurn:'Şimdi sıra {name}’de.',passed:'{name} pas geçti.',hintOpened:'Ek ipucu açıldı. Bu tahmin hakkı {score} puan.',allWrongTitle:'Bu turda doğru tahmin çıkmadı.',allWrongCopy:'Tur 0 puanla tamamlandı.',timeUpTitle:'Süre doldu!',timeUpCopy:'30 saniye içinde doğru tahmin gelmedi. Tur 0 puanla tamamlandı.',guess:'Tahmin et',requestHint:'Ek ipucu iste <span>−{score} puan</span>',pass:'Pas ver <span>→</span>',next:'Sonraki futbolcu <span>→</span>',showResult:'Maç sonucunu gör',matchComplete:'MAÇ TAMAMLANDI',matchFinished:'Maç tamamlandı',finalResult:'Final skoru',draw:'Maç berabere bitti.',won:'{name} maçı kazandı.',restart:'Yeni maç başlat <span>↻</span>',endMatch:'Maçı bitir',newMatch:'Yeni maç',hintLabel:'İPUCU {n}',position:'Mevki',article:'Oyuncu maddesi',guessCount:'eşleşme',guessMore:'eşleşme · daha fazla sonuç için birkaç harf daha yaz',poolStats:'Havuzda {total} oyuncu profili var. {open} profilde kariyer dönemi kaynakta halen açık görünüyor; bu sayı aktiflik için yaklaşık bir işarettir. Kulüp geçmişleri Wikidata ve OpenFootballBase açık verilerinden geliyor.',highScoreDate:{locale:'tr-TR'}},
+    en:{player:'Player',round:'ROUND {n} / {total}',clue:'CLUE {n}',guessPlaceholder:'Type the player’s name…',timeLeft:'Time left',correctTitle:'{name} guessed correctly!',correctCopy:'Scored {score} points.{bonus}',bonusCopy:' Rating bonus: ×{multiplier}.',wrong:'“{guess}” is not correct.',nextTurn:'It’s {name}’s turn.',passed:'{name} passed.',hintOpened:'Extra clue revealed. This guess is now worth {score} points.',allWrongTitle:'Nobody guessed correctly this round.',allWrongCopy:'The round ends with 0 points.',timeUpTitle:'Time is up!',timeUpCopy:'No correct guess in 30 seconds. The round ends with 0 points.',guess:'Guess',requestHint:'Request a clue <span>−{score} points</span>',pass:'Pass <span>→</span>',next:'Next player <span>→</span>',showResult:'Show match results',matchComplete:'MATCH COMPLETE',matchFinished:'Match complete',finalResult:'Final score',draw:'The match is a draw.',won:'{name} wins the match.',restart:'Start a new match <span>↻</span>',endMatch:'End match',newMatch:'New match',hintLabel:'CLUE {n}',position:'Position',article:'Player profile',guessCount:'match',guessMore:'matches · type a few more letters to narrow it down',poolStats:'The pool has {total} player profiles. {open} profiles have an open career spell in the source data; this is only a rough indicator of activity. Club histories come from Wikidata and OpenFootballBase.',highScoreDate:{locale:'en-GB'}}
+  };
+  const countryEnglish={'Türkiye':'Türkiye','İspanya':'Spain','İtalya':'Italy','Fransa':'France','Almanya':'Germany','İngiltere':'England','Portekiz':'Portugal','Hollanda':'Netherlands','Arjantin':'Argentina','Brezilya':'Brazil','Mısır':'Egypt','Fildişi Sahili':'Ivory Coast','Sırbistan':'Serbia','Hırvatistan':'Croatia','Japonya':'Japan','Güney Kore':'South Korea','İran':'Iran','Avustralya':'Australia','Gana':'Ghana','Nijerya':'Nigeria','Senegal':'Senegal','Kamerun':'Cameroon','Fas':'Morocco','Belçika':'Belgium','İsviçre':'Switzerland','Avusturya':'Austria','İskoçya':'Scotland','Galler':'Wales','İrlanda':'Ireland','Amerika Birleşik Devletleri':'United States','Meksika':'Mexico','Şili':'Chile','Kolombiya':'Colombia','Uruguay':'Uruguay','Fildişi Kıyısı':'Ivory Coast'};
+  const countryName=value=>language==='en'?(countryEnglish[value]||value):value;
+  function getClues(profile){
+    if(language!=='en')return profile.clues||[];
+    const career=profile.career?.length?profile.career:(profile.clubs||[]).map(item=>typeof item==='string'?{name:item}:item);
+    const nameOf=row=>row?.name||row?.club||'';
+    const first=nameOf(career[0]),second=nameOf(career[1]);
+    const birthplace=profile.clueFacts?.find(f=>f.kind==='birthplace')?.place||profile.birthPlace||'';
+    const place=birthplace?birthplace.split(',').map(s=>s.trim()).map(countryName).join(', '):'';
+    const clubs=[...new Set(career.map(nameOf).filter(Boolean))];
+    const third=career[Math.max(1,Math.floor(career.length/2))]||career[career.length-1];
+    const years=row=>row?.startYear&&row?.endYear&&row.startYear!==row.endYear?` between ${row.startYear} and ${row.endYear}`:row?.startYear?` from ${row.startYear}`:'';
+    const clues=[];
+    if(first)clues.push(`${profile.country?`This ${countryName(profile.country)} footballer`: 'This footballer'} played for ${first}.`);
+    if(second)clues.push(`${place?`Born in ${place}, this player also`: 'This player also'} played for ${second}.`);
+    if(third&&nameOf(third))clues.push(`The player also represented ${nameOf(third)}${years(third)}.`);
+    clues.push(clubs.length?`Career clubs: ${clubs.join(', ')}.`:'The player has played for several clubs.');
+    while(clues.length<4)clues.splice(clues.length-1,0,clues[0]||'This player has a professional football career.');
+    return clues.slice(0,4);
+  }
+  const staticEnglish={
+    '.brand strong':'Football Guessing Game','.brand small':'A family football guessing game','.prototype-label':'PLAYABLE PROTOTYPE',
+    '.intro-row .eyebrow':'GUESS THE PLAYER FROM THEIR CLUBS','.intro-row h1':'Know the career.<br><em>Guess the player.</em>','.intro-copy':'Clues start hard and get easier. Guess early to score more.',
+    'nav.tabs':'Game sections','button[data-tab="match"]':'<span>01</span> Match','button[data-tab="rules"]':'<span>02</span> Rules','button[data-tab="records"]':'<span>03</span> High scores',
+    '.setup-card .section-heading .eyebrow':'SET UP A MATCH','.setup-card h2':'Who is playing?','#playerCountLabel':'Players','#roundCountLabel':'Rounds',
+    '#roundCount option[value="5"]':'5 rounds · quick match','#roundCount option[value="10"]':'10 rounds · full match',
+    '#retiredLimitNote':'Players whose last recorded club spell ended in 2020 or earlier count as retired: at most 1 in 5 rounds and 2 in 10 rounds.','#timerNote':'You have 30 seconds for each player.',
+    '#startMatch':'Start match <span>→</span>','#scoringNote':'The first clue is free. Each extra clue reduces that guess’s points.',
+    '.how-card .eyebrow':'HOW TO PLAY','.how-card h3':'More clues,<br>fewer points.','.how-card > p:not(.eyebrow)':'Pass or guess. Turns rotate between players, and the first player changes with each new footballer.','button[data-open-tab="rules"]':'See the scoring table <span>↗</span>',
+    '.game-topline .eyebrow':'WHO IS THIS PLAYER?','#turnEyebrow':'YOUR TURN','.points-bubble small':'POINTS','#guessFieldLabel':'Your guess','#guessSubmit':'Guess','#matchScoreEyebrow':'MATCH SCORE','#matchScoreHeading':'Scoreboard','#scoreStepsHeading':'POINT VALUES','#bonusNote':'Rating 1–4: flashing star and ×5 bonus. Rating 5: steady star and ×2 bonus. The multiplier applies after the clue penalty.',
+    '#rulesTab .lab-intro .eyebrow':'GAME PLAN v0.1','#rulesTab .lab-intro h2':'Rules and rating scale','#rulesTab .lab-intro > p':'A player’s rating represents familiarity. Round points depend on when they are guessed.',
+    '#highScoreEyebrow':'MATCH HISTORY','#highScoreHeading':'Top scores','#highScoreDescription':'Each player’s score and match completion time are saved when a match ends. Scores are stored in this browser.','#highScorePlayerHead':'Player','#highScorePointsHead':'Points','#highScoreTimeHead':'Match completed','#highScoreEmpty':'No completed matches yet. Scores will appear here after the first match.',
+    'footer .data-attribution':'Data: <a href="https://github.com/florentfougeres/OpenFootballBase-Data" target="_blank" rel="noreferrer">OpenFootballBase</a> · Wikipedia contributors, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> · <a href="https://www.wikidata.org/wiki/Wikidata:Licensing" target="_blank" rel="noreferrer">Wikidata CC0</a> · <a href="https://github.com/openfootball" target="_blank" rel="noreferrer">OpenFootball CC0</a> · <a href="https://www.ea.com/games/ea-sports-fc/ratings" target="_blank" rel="noreferrer">EA FC player ratings (admin reference)</a>'
+  };
+  function t(key,vars={}){return (messages[language][key]||messages.tr[key]||key).replace(/\{(\w+)\}/g,(_,name)=>String(vars[name]??''));}
+  function setStaticCopy(selector,english){const el=$(selector);if(!el)return;if(el.dataset.originalHtml===undefined)el.dataset.originalHtml=el.innerHTML;el.innerHTML=language==='en'?english:el.dataset.originalHtml;}
+  function setStaticAttribute(selector,attribute,english){const el=$(selector);if(!el)return;const key=`original${attribute.replace(/[^a-z]/gi,'')}`;if(el.dataset[key]===undefined)el.dataset[key]=el.getAttribute(attribute)||'';el.setAttribute(attribute,language==='en'?english:el.dataset[key]);}
+  function applyStaticLanguage(){
+    document.documentElement.lang=language;document.title=language==='en'?'Football Guessing Game':'Futbolcu Tahmin Oyunu';
+    Object.entries(staticEnglish).forEach(([selector,value])=>setStaticCopy(selector,value));
+    setStaticAttribute('nav.tabs','aria-label',staticEnglish['nav.tabs']);
+    setStaticAttribute('.brand','aria-label',language==='en'?'Football Guessing Game home':'');
+    const select=$('#languageSelect');if(select)select.value=language;
+    const fields=$$('[data-player-name]');fields.forEach((input,index)=>{const oldTr=`Oyuncu ${index+1}`,oldEn=`Player ${index+1}`;if(input.value===oldTr||input.value===oldEn)input.value=t('player',{n:index+1});const label=input.parentElement?.querySelector('span');if(label)label.innerHTML=`<b class="player-dot ${index%2?'dot-b':'dot-a'}"></b> ${index+1}. ${t('player')}`;});
+    applyRulesLanguage();renderPoolStats();
+  }
+  function applyRulesLanguage(){
+    const cards=$$('#rulesTab .rules-card');if(cards.length<3)return;
+    const set=(el,en)=>{if(!el)return;if(el.dataset.originalHtml===undefined)el.dataset.originalHtml=el.innerHTML;el.innerHTML=language==='en'?en:el.dataset.originalHtml;};
+    const first=cards[0];set(first.querySelector('.eyebrow'),'4 GUESSES');set(first.querySelector('h3'),'Turns rotate between players.');
+    const headers=$$('.rules-head span',first);['Guess','Turn','No clue','With extra clue'].forEach((v,i)=>set(headers[i],v));
+    const rows=$$('.rules-row:not(.rules-head)',first);['First player','Next player','Next player','Next player','Round ends'].forEach((v,i)=>set(rows[i]?.children[1],v));
+    set(first.querySelector('.micro-copy'),'The first clue is free. Each extra clue costs 2 points for that guess. Passing or a wrong answer moves the turn on.');
+    const second=cards[1];set(second.querySelector('.eyebrow'),'FAMILIARITY RATING');set(second.querySelector('h3'),'General familiarity scale');
+    const ratingTexts=['A worldwide icon recognized even by people who do not follow football','A globally known star with major tournament, award, or club achievements','An internationally recognized top player who made an impact in a major league or national team','Known to most regular football fans; stood out at a strong league or club','Well known in their country or region, with more limited international recognition','Known to some football fans for an important club or era. Steady ★ and ×2 points.','Known in a particular league, club, or fan community. Flashing ★ and ×5 points.','Recognized by people who follow a country’s league or club history closely. Flashing ★ and ×5 points.','Known in a small football community; a challenging profile in the general pool. Flashing ★ and ×5 points.','Very few people will recognize this niche or local player. Flashing ★ and ×5 points.'];
+    $$('.rating-list span',second).forEach((el,i)=>set(el,ratingTexts[i]));
+    set(second.querySelector('.micro-copy'),'Ratings depend on the target audience; nationality or activity alone does not determine a rating. Ratings 6–10 use normal points. Admins may use EA FC overall ratings as a reference for star questions, then decide based on the family audience.');
+    const third=cards[2];set(third.querySelector('.eyebrow'),'4 CLUES · HARDEST FIRST');set(third.querySelector('h3'),'How a profile is revealed');
+    ['Starting clue','Extra clue','Extra clue','Final clue'].forEach((v,i)=>set($$('.clue-preview-row span',third)[i],v));
+    set(third.querySelector('.micro-copy'),'Preferred source for checking club histories: Transfermarkt.');
+  }
+
+  Object.assign(staticEnglish,{
+    '.intro-row .eyebrow':'GUESS THE PLAYER FROM THEIR CLUBS',
+    'button[data-tab="match"]':'<span>01</span> Football match','button[data-tab="rules"]':'<span>02</span> Rules','button[data-tab="records"]':'<span>03</span> High scores',
+    '.setup-card .section-heading .eyebrow':'SET UP A MATCH','#playerCountLabel':'Number of players','#roundCountLabel':'Number of rounds',
+    '#playerCount option[value="1"]':'1 player','#playerCount option[value="2"]':'2 players','#playerCount option[value="3"]':'3 players','#playerCount option[value="4"]':'4 players',
+    '#roundCount option[value="5"]':'5 rounds · quick match','#roundCount option[value="10"]':'10 rounds · full match',
+    '.how-card .eyebrow':'HOW TO PLAY','.game-topline .eyebrow':'WHO IS THIS PLAYER?','.points-bubble small':'POINTS',
+    '#guessFieldLabel':'Your guess','#matchScoreEyebrow':'MATCH SCORE','#matchScoreHeading':'Scoreboard',
+    '#rulesTab .lab-intro .eyebrow':'GAME PLAN v0.1','#rulesTab .lab-intro h2':'Rules and rating scale','#rulesTab .lab-intro > p':'A player’s rating represents familiarity. Round points depend on when they are guessed.',
+    'footer>p:first-of-type':'Football Guessing Game <small>· a family football guessing game</small>'
+  });
 
   function readSaved(){ try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); } catch { return []; } }
   function allProfiles(){
@@ -70,10 +150,10 @@
   const nameSuggestionPool=[...new Map(pool.filter(profile=>profile.name).map(profile=>[normalized(profile.name),{name:profile.name,country:profile.country||'',aliases:profile.aliases||[]}])).values()]
     .sort((a,b)=>a.name.localeCompare(b.name,'tr'));
   const openCareerCount=pool.filter(profile=>(profile.career||[]).some(spell=>spell.endYear==null)).length;
-  $('#poolStats').textContent=`Havuzda ${pool.length} oyuncu profili var. ${openCareerCount} profilde kariyer dönemi kaynakta halen açık görünüyor; bu sayı aktiflik için yaklaşık bir işarettir. Kulüp geçmişleri Wikidata ve OpenFootballBase açık verilerinden geliyor.`;
+  function renderPoolStats(){$('#poolStats').textContent=t('poolStats',{total:pool.length,open:openCareerCount});}
   function renderPlayerInputs(count=Number($('#playerCount').value)||2){
-    $('#playerCountBadge').textContent=`${count} OYUNCU`;
-    $('#playerInputs').innerHTML=Array.from({length:count},(_,index)=>`<label class="field"><span><b class="player-dot ${index%2?'dot-b':'dot-a'}"></b> ${index+1}. oyuncu</span><input data-player-name="${index}" value="Oyuncu ${index+1}" maxlength="22" autocomplete="off"></label>`).join('');
+    $('#playerCountBadge').textContent=`${count} ${language==='en'?'PLAYERS':'OYUNCU'}`;
+    $('#playerInputs').innerHTML=Array.from({length:count},(_,index)=>`<label class="field"><span><b class="player-dot ${index%2?'dot-b':'dot-a'}"></b> ${index+1}. ${t('player')}</span><input data-player-name="${index}" value="${t('player')} ${index+1}" maxlength="22" autocomplete="off"></label>`).join('');
   }
   $('#playerCount').addEventListener('change',event=>renderPlayerInputs(Number(event.target.value)));
   renderPlayerInputs();
@@ -98,8 +178,8 @@
     if(!matches.length){closeGuessSuggestions();return;}
     visibleSuggestions=matches.slice(0,10);
     activeSuggestion=-1;
-    $('#guessSuggestionMeta').textContent=matches.length>10?`${matches.length} eşleşme · daha fazla sonuç için birkaç harf daha yaz`:`${matches.length} eşleşme`;
-    $('#guessSuggestionOptions').innerHTML=visibleSuggestions.map((item,index)=>`<button id="guessSuggestion${index}" class="guess-suggestion" type="button" role="option" aria-selected="false" data-suggestion-index="${index}"><span>${esc(item.name)}</span>${item.country?`<small>${esc(item.country)}</small>`:''}</button>`).join('');
+    $('#guessSuggestionMeta').textContent=matches.length>10?`${matches.length} ${t('guessMore')}`:`${matches.length} ${t('guessCount')}`;
+    $('#guessSuggestionOptions').innerHTML=visibleSuggestions.map((item,index)=>`<button id="guessSuggestion${index}" class="guess-suggestion" type="button" role="option" aria-selected="false" data-suggestion-index="${index}"><span>${esc(item.name)}</span>${item.country?`<small>${esc(countryName(item.country))}</small>`:''}</button>`).join('');
     $('#guessSuggestionMenu').classList.remove('is-hidden');
     $('#guessInput').setAttribute('aria-expanded','true');
   }
@@ -162,42 +242,51 @@
   }
   function beginMatch(){
     const inputs=$$('[data-player-name]');
-    const names=inputs.map((input,index)=>input.value.trim()||`Oyuncu ${index+1}`);
-    match={names,scores:names.map(()=>0),total:Number($('#roundCount').value),round:-1,starter:0,stage:0,profile:null,retiredCount:0,revealed:1,hintTaken:false,ended:false};
+    const names=inputs.map((input,index)=>input.value.trim()||`${t('player')} ${index+1}`);
+    match={names,scores:names.map(()=>0),total:Number($('#roundCount').value),round:-1,starter:0,stage:0,profile:null,retiredCount:0,revealed:1,hintTaken:false,ended:false,secondsLeft:30};
     localStorage.setItem(MATCH_SIZE_KEY,String(match.total));
     localStorage.setItem(PLAYER_COUNT_KEY,String(names.length));
     $('#setupPanel').classList.add('is-hidden');$('#gamePanel').classList.remove('is-hidden');
     startRound();
   }
   function startRound(){
+    stopRoundTimer();
     if(match.round+1>=match.total){finishMatch();return;}
-    match.round+=1;match.starter=match.round%match.names.length;match.stage=0;match.revealed=1;match.hintTaken=false;match.ended=false;match.profile=selectProfile();
+    match.round+=1;match.starter=match.round%match.names.length;match.stage=0;match.revealed=1;match.hintTaken=false;match.ended=false;match.secondsLeft=30;match.profile=selectProfile();
     $('#roundResult').classList.add('is-hidden');$('#roundResult').innerHTML='';$('#gameMessage').textContent='';$('#gameMessage').className='game-message';$('#guessInput').value='';closeGuessSuggestions();
     $('#nextRound').classList.add('is-hidden');$('#guessForm').classList.remove('is-hidden');$('#gameActions').classList.remove('is-hidden');$('#passTurn').classList.remove('is-hidden');
     renderMatch();
+    startRoundTimer();
   }
   function currentPlayer(){return (match.starter+match.stage)%match.names.length;}
   function currentBase(){return POINTS[match.stage] ?? 0;}
   function ratingGroup(profile){if(profile?.ratingBand==='1-4')return 'low';if(profile?.ratingBand==='6+')return 'normal';const rating=Number(profile?.rating);if(rating===5)return 'five';if(rating>=1&&rating<=4)return 'low';return 'normal';}
   function ratingMultiplier(profile){const group=ratingGroup(profile);return group==='low'?5:group==='five'?2:1;}
   function currentScore(){return Math.max(0,currentBase()-(match.hintTaken?2:0))*ratingMultiplier(match.profile);}
+  function updateRoundTimer(){const timer=$('#roundTimer');if(!match||match.ended)return;const left=Math.max(0,match.secondsLeft);timer.textContent=`00:${String(left).padStart(2,'0')}`;timer.classList.toggle('timer-warning',left<=10);timer.setAttribute('aria-label',`${t('timeLeft')}: ${left} ${language==='en'?'seconds':'saniye'}`);if(left===0){stopRoundTimer();endRound(t('timeUpTitle'),t('timeUpCopy'),null);}}
+  function startRoundTimer(){stopRoundTimer();updateRoundTimer();roundTimerInterval=window.setInterval(()=>{if(!match||match.ended){stopRoundTimer();return;}match.secondsLeft-=1;updateRoundTimer();},1000);}
+  function stopRoundTimer(){if(roundTimerInterval!==null){window.clearInterval(roundTimerInterval);roundTimerInterval=null;}}
   function renderMatch(message='',kind=''){
     if(!match?.profile)return;
-    $('#roundLabel').textContent=`TUR ${match.round+1} / ${match.total}`;
+    $('#roundLabel').textContent=t('round',{n:match.round+1,total:match.total});
+    $('#turnEyebrow').textContent=language==='en'?'YOUR TURN':'SIRA';$('#endMatch').textContent=t('endMatch');
     $('#turnName').textContent=match.names[currentPlayer()];
     $('#availablePoints').textContent=currentScore();
     const activeClueIndex=match.revealed-1;
-    $('#clueNumber').textContent=`İPUCU ${activeClueIndex+1}`;
-    $('#clueText').textContent=match.profile.clues[activeClueIndex];
+    $('#clueNumber').textContent=t('clue',{n:activeClueIndex+1});
+    const clues=getClues(match.profile);$('#clueText').textContent=clues[activeClueIndex];
     const bonusRating=Number(match.profile.rating);
     const bonusGroup=ratingGroup(match.profile);
     const hasBonus=bonusGroup==='low'||bonusGroup==='five';
     $('#bonusStar').classList.toggle('is-hidden',!hasBonus);
     $('#bonusStar').classList.toggle('bonus-star-flashing',bonusGroup==='low');
-    $('#bonusStar').title=bonusGroup==='low'?'Rating 1–4: puanlar ×5':bonusGroup==='five'?'Rating 5: puanlar ×2':'';
-    $('#requestHint span').textContent=ratingMultiplier(match.profile)>1?`−${2*ratingMultiplier(match.profile)} puan`:'−2 puan';
-    $('#gameHintList').innerHTML=match.profile.clues.slice(0,activeClueIndex).map((clue,index)=>`<div class="revealed-hint"><span>İPUCU ${index+1}</span>${esc(clue)}</div>`).join('');
-    const hintAvailable=match.stage>0&&!match.hintTaken&&match.revealed<match.profile.clues.length;
+    $('#bonusStar').title=bonusGroup==='low'?(language==='en'?'Rating 1–4: ×5 points':'Rating 1–4: puanlar ×5'):bonusGroup==='five'?(language==='en'?'Rating 5: ×2 points':'Rating 5: puanlar ×2'):'';
+    $('#requestHint').innerHTML=t('requestHint',{score:2*ratingMultiplier(match.profile)});
+    $('#passTurn').innerHTML=t('pass');
+    $('#guessInput').placeholder=t('guessPlaceholder');$('#guessSubmit').textContent=t('guess');
+    $('#gameHintList').innerHTML=clues.slice(0,activeClueIndex).map((clue,index)=>`<div class="revealed-hint"><span>${t('hintLabel',{n:index+1})}</span>${esc(clue)}</div>`).join('');
+    $('#roundTimer').textContent=`00:${String(match.secondsLeft??30).padStart(2,'0')}`;$('#roundTimer').classList.toggle('timer-warning',(match.secondsLeft??30)<=10);
+    const hintAvailable=match.stage>0&&!match.hintTaken&&match.revealed<clues.length;
     $('#requestHint').classList.toggle('is-hidden',!hintAvailable);
     $('#passTurn').disabled=match.ended;
     $('#guessInput').focus({preventScroll:true});
@@ -213,19 +302,19 @@
     if(isCorrect(match.profile,guess)){
       const winner=currentPlayer();const score=currentScore();match.scores[winner]+=score;
       const multiplier=ratingMultiplier(match.profile);
-      endRound(`${esc(match.names[winner])} doğru bildi!`,`${score} puan kazandı.${multiplier>1?` Rating bonusu: ×${multiplier}.`:''}`,winner);
-    }else advanceOpportunity(`“${guess}” doğru değil. Sıra sıradaki oyuncuda.`,'bad');
+      endRound(t('correctTitle',{name:match.names[winner]}),t('correctCopy',{score,bonus:multiplier>1?t('bonusCopy',{multiplier}):''}),winner);
+    }else advanceOpportunity(t('wrong',{guess}),'bad');
   }
   function requestHint(){
     if(!match||match.ended||match.hintTaken||match.revealed>=match.profile.clues.length)return;
-    match.revealed+=1;match.hintTaken=true;$('#gameMessage').textContent=`Ek ipucu açıldı. Bu tahmin hakkı ${currentScore()} puan.`;$('#gameMessage').className='game-message';renderMatch($('#gameMessage').textContent,'');
+    match.revealed+=1;match.hintTaken=true;$('#gameMessage').textContent=t('hintOpened',{score:currentScore()});$('#gameMessage').className='game-message';renderMatch($('#gameMessage').textContent,'');
   }
   function advanceOpportunity(reason,kind=''){
-    if(match.stage>=3){endRound('Bu turda doğru tahmin çıkmadı.','Tur 0 puanla tamamlandı.',null);return;}
+    if(match.stage>=3){endRound(t('allWrongTitle'),t('allWrongCopy'),null);return;}
     match.stage+=1;match.hintTaken=false;$('#guessInput').value='';closeGuessSuggestions();
-    const nextName=match.names[currentPlayer()];renderMatch(`${reason} Şimdi sıra ${nextName}’de.`,kind);
+    const nextName=match.names[currentPlayer()];renderMatch(`${reason} ${t('nextTurn',{name:nextName})}`,kind);
   }
-  function passTurn(){if(!match||match.ended)return;advanceOpportunity(`${match.names[currentPlayer()]} pas geçti.`);}
+  function passTurn(){if(!match||match.ended)return;advanceOpportunity(t('passed',{name:match.names[currentPlayer()]}));}
   function portraitMarkup(profile,small=false){
     const url=safeImageUrl(profile.photo);
     return `<div class="portrait ${small?'portrait-small':''}">${url?`<img src="${esc(url)}" alt="${esc(profile.name)}" loading="lazy" onerror="this.remove()">`:''}</div>`;
@@ -235,7 +324,7 @@
     if(!safeImageUrl(profile.photo))return '';
     const articleTitle=profile.wikipediaTitle||profile.career?.find(spell=>spell.sourceTitle)?.sourceTitle||profile.clueFacts?.find(fact=>fact.sourceTitle)?.sourceTitle||profile.name;
     const article=safeImageUrl(profile.wikipediaUrl)||`https://en.wikipedia.org/wiki/${encodeURIComponent(String(articleTitle||'').trim().replace(/\s+/g,'_'))}`;
-    return `<small class="photo-credit">Oyuncu maddesi: <a href="${esc(article)}" target="_blank" rel="noreferrer">Wikipedia</a></small>`;
+    return `<small class="photo-credit">${t('article')}: <a href="${esc(article)}" target="_blank" rel="noreferrer">Wikipedia</a></small>`;
   }
   function clubBadges(profile){
     return (profile.clubs||[]).slice(0,7).map(item=>{const club=typeof item==='string'?item:item.name||'';const initials=club.split(/[\s-]+/).filter(Boolean).slice(0,2).map(word=>word[0]).join('').toUpperCase();return `<span class="club-badge" title="${esc(club)}">${esc(initials)}</span>`}).join('');
@@ -244,22 +333,25 @@
     const ea=profile.eaFc;
     const category=ea?.positionCategory||'';
     const position=ea?.position||'';
-    const positionLabel=category?`${category}${position?` (${position})`:''}`:position;
-    const sourceMeta=positionLabel?`<div class="answer-profile-meta"><span class="answer-position">Mevki: ${esc(positionLabel)}</span></div>`:'';
-    return `<div class="answer-card"><div class="answer-info"><div class="answer-name-row">${portraitMarkup(profile,true)}<h3>${esc(profile.name)}</h3></div><p>${esc(profile.country||'')}</p>${sourceMeta}<div class="answer-clubs">${clubBadges(profile)}</div>${playerArticleMarkup(profile)}</div></div>`;
+    const positionWords=language==='en'?{'Forvet':'Forward','Orta saha':'Midfielder','Defans':'Defender','Kaleci':'Goalkeeper'}:{};
+    const shownCategory=positionWords[category]||category;
+    const positionLabel=shownCategory?`${shownCategory}${position?` (${position})`:''}`:position;
+    const sourceMeta=positionLabel?`<div class="answer-profile-meta"><span class="answer-position">${t('position')}: ${esc(positionLabel)}</span></div>`:'';
+    return `<div class="answer-card"><div class="answer-info"><div class="answer-name-row">${portraitMarkup(profile,true)}<h3>${esc(profile.name)}</h3></div><p>${esc(countryName(profile.country||''))}</p>${sourceMeta}<div class="answer-clubs">${clubBadges(profile)}</div>${playerArticleMarkup(profile)}</div></div>`;
   }
   function endRound(title,copy,winner){
-    match.ended=true;$('#guessForm').classList.add('is-hidden');$('#requestHint').classList.add('is-hidden');$('#passTurn').classList.add('is-hidden');$('#roundResult').classList.remove('is-hidden');
-    $('#roundResult').innerHTML=`<h3>${title}</h3><p>${copy}</p>${answerMarkup(match.profile)}`;
-    $('#gameMessage').textContent='';$('#nextRound').classList.remove('is-hidden');$('#nextRound').textContent=match.round+1>=match.total?'Maç sonucunu gör':'Sonraki futbolcu →';renderScoreRows();
+    stopRoundTimer();match.ended=true;$('#guessForm').classList.add('is-hidden');$('#requestHint').classList.add('is-hidden');$('#passTurn').classList.add('is-hidden');$('#roundResult').classList.remove('is-hidden');
+    match.result={title,copy,winner,score:winner===null?null:currentScore()};renderRoundResult();
+    $('#gameMessage').textContent='';$('#nextRound').classList.remove('is-hidden');$('#nextRound').innerHTML=match.round+1>=match.total?t('showResult'):t('next');renderScoreRows();
   }
+  function renderRoundResult(){if(!match?.result)return;const {title,copy}=match.result;$('#roundResult').innerHTML=`<h3>${esc(title)}</h3><p>${esc(copy)}</p>${answerMarkup(match.profile)}`;}
   function finishMatch(){
     saveMatchHighScores();
     const high=Math.max(...match.scores),winners=match.names.filter((_,index)=>match.scores[index]===high);
-    const result=winners.length>1?'Maç berabere bitti.':`${winners[0]} maçı kazandı.`;
+    stopRoundTimer();const result=winners.length>1?t('draw'):t('won',{name:winners[0]});
     const scoreLines=match.names.map((name,index)=>`${esc(name)}: ${match.scores[index]}`).join(' · ');
-    $('#roundResult').classList.remove('is-hidden');$('#roundResult').innerHTML=`<h3>${esc(result)}</h3><p>Final skoru: ${scoreLines}</p><button id="restartMatch" class="button button-primary" type="button">Yeni maç başlat <span>↻</span></button>`;
-    $('#roundLabel').textContent='MAÇ TAMAMLANDI';$('#turnName').textContent='Maç tamamlandı';$('#availablePoints').textContent='—';$('#clueNumber').textContent='SONUÇ';$('#bonusStar').classList.add('is-hidden');$('#clueText').textContent='Tüm katılımcıların puanları toplandı.';$('#gameHintList').innerHTML='';$('#guessForm').classList.add('is-hidden');$('#requestHint').classList.add('is-hidden');$('#passTurn').classList.add('is-hidden');$('#nextRound').classList.add('is-hidden');$('#endMatch').textContent='Yeni maç';$('#restartMatch').addEventListener('click',resetMatch);renderScoreRows();
+    $('#roundResult').classList.remove('is-hidden');$('#roundResult').innerHTML=`<h3>${esc(result)}</h3><p>${t('finalResult')}: ${scoreLines}</p><button id="restartMatch" class="button button-primary" type="button">${t('restart')}</button>`;
+    $('#roundLabel').textContent=t('matchComplete');$('#roundTimer').textContent='00:00';$('#turnName').textContent=t('matchFinished');$('#availablePoints').textContent='—';$('#clueNumber').textContent=language==='en'?'RESULT':'SONUÇ';$('#bonusStar').classList.add('is-hidden');$('#clueText').textContent=language==='en'?'All player scores have been added.':'Tüm katılımcıların puanları toplandı.';$('#gameHintList').innerHTML='';$('#guessForm').classList.add('is-hidden');$('#requestHint').classList.add('is-hidden');$('#passTurn').classList.add('is-hidden');$('#nextRound').classList.add('is-hidden');$('#endMatch').textContent=t('newMatch');$('#restartMatch').addEventListener('click',resetMatch);renderScoreRows();
   }
   function readHighScores(){try{return JSON.parse(localStorage.getItem(HIGH_SCORES_KEY)||'[]').filter(row=>row&&typeof row.name==='string'&&Number.isFinite(Number(row.score))&&Number.isFinite(Date.parse(row.completedAt)));}catch{return [];}}
   function saveMatchHighScores(){
@@ -274,10 +366,10 @@
   }
   function renderHighScores(){
     const rows=readHighScores();
-    $('#highScoreRows').innerHTML=rows.map((row,index)=>`<div class="high-score-row"><span class="high-score-name"><b>${index+1}</b>${esc(row.name)}</span><strong>${Number(row.score)}</strong><time datetime="${esc(row.completedAt)}">${esc(new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(row.completedAt)))}</time></div>`).join('');
+    $('#highScoreRows').innerHTML=rows.map((row,index)=>`<div class="high-score-row"><span class="high-score-name"><b>${index+1}</b>${esc(row.name)}</span><strong>${Number(row.score)}</strong><time datetime="${esc(row.completedAt)}">${esc(new Intl.DateTimeFormat(messages[language].highScoreDate.locale,{dateStyle:'medium',timeStyle:'short'}).format(new Date(row.completedAt)))}</time></div>`).join('');
     $('#highScoreEmpty').classList.toggle('is-hidden',rows.length>0);
   }
-  function resetMatch(){match=null;$('#gamePanel').classList.add('is-hidden');$('#setupPanel').classList.remove('is-hidden');$('#endMatch').textContent='Maçı bitir';$('#guessForm').classList.remove('is-hidden');$('#passTurn').classList.remove('is-hidden');$('#roundResult').classList.add('is-hidden');$('#playerCount').value='2';renderPlayerInputs(2);}
+  function resetMatch(){stopRoundTimer();match=null;$('#gamePanel').classList.add('is-hidden');$('#setupPanel').classList.remove('is-hidden');$('#endMatch').textContent=t('endMatch');$('#guessForm').classList.remove('is-hidden');$('#passTurn').classList.remove('is-hidden');$('#roundResult').classList.add('is-hidden');$('#playerCount').value='2';renderPlayerInputs(2);}
   $('#startMatch').addEventListener('click',beginMatch);
   $('#guessForm').addEventListener('submit',submitGuess);
   $('#guessInput').addEventListener('input',event=>renderGuessSuggestions(event.target.value));
@@ -293,9 +385,11 @@
   $('#requestHint').addEventListener('click',requestHint);
   $('#passTurn').addEventListener('click',passTurn);
   $('#nextRound').addEventListener('click',()=>{if(match.round+1>=match.total)finishMatch();else startRound();});
-  $('#endMatch').addEventListener('click',()=>{if(match?.ended&&match.round+1>=match.total)resetMatch();else if(window.confirm('Bu maçı bitirip kurulum ekranına dönmek istiyor musun?'))resetMatch();});
+  $('#endMatch').addEventListener('click',()=>{if(match?.ended&&match.round+1>=match.total)resetMatch();else if(window.confirm(language==='en'?'End this match and return to setup?':'Bu maçı bitirip kurulum ekranına dönmek istiyor musun?'))resetMatch();});
+  function applyLanguage(){applyStaticLanguage();renderHighScores();if(match){if(match.ended&&match.round+1>=match.total)finishMatch();else if(match.ended){if(match.result?.winner!==null&&match.result?.winner!==undefined){const score=match.result.score,multiplier=ratingMultiplier(match.profile);match.result.title=t('correctTitle',{name:match.names[match.result.winner]});match.result.copy=t('correctCopy',{score,bonus:multiplier>1?t('bonusCopy',{multiplier}):''});}else{const timedOut=match.secondsLeft===0;match.result.title=t(timedOut?'timeUpTitle':'allWrongTitle');match.result.copy=t(timedOut?'timeUpCopy':'allWrongCopy');}renderRoundResult();}else{$('#gameMessage').textContent='';renderMatch();}}}
+  $('#languageSelect').addEventListener('change',event=>{language=event.target.value==='en'?'en':'tr';localStorage.setItem(LANGUAGE_KEY,language);applyLanguage();});
 
   const rounds=localStorage.getItem(MATCH_SIZE_KEY);if(rounds&&['5','10'].includes(rounds))$('#roundCount').value=rounds;
   const savedPlayerCount=localStorage.getItem(PLAYER_COUNT_KEY);if(savedPlayerCount&&['1','2','3','4'].includes(savedPlayerCount)){$('#playerCount').value=savedPlayerCount;renderPlayerInputs(Number(savedPlayerCount));}
-  renderHighScores();
+  renderPlayerInputs(Number($('#playerCount').value)||2);applyLanguage();renderHighScores();
 })();
