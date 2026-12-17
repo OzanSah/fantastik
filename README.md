@@ -4,7 +4,7 @@ Tarayıcıda çalışan futbolcu tahmin oyunu prototipi. Kurulum veya paket indi
 
 ## Açma
 
-`index.html` dosyasını tarayıcıda aç. Sağ üstten Türkçe veya İngilizce seçilebilir. 1–4 kişilik maç ve kural tablosu aynı sayfadadır. Her futbolcu turu 30 saniye sürer; süre oyuncular arasında geçerken ve ipucu istenirken işlemeye devam eder. Maç bitince **Yeni maç başlat** düğmesi kurulum ekranına döndürür; katılımcı sayısını yeniden seçebilirsin.
+`index.html` dosyasını tarayıcıda aç. Sağ üstten Türkçe veya İngilizce seçilebilir. 1–4 kişilik maç ve kural tablosu aynı sayfadadır. Her futbolcu turu 1 dakika sürer; süre oyuncular arasında geçerken ve ipucu istenirken işlemeye devam eder. Maç bitince **Yeni maç başlat** düğmesi kurulum ekranına döndürür; katılımcı sayısını yeniden seçebilirsin.
 
 Cevap kontrolü tam adı, alternatif adları ve futbolcunun soyadı/bileşik soyadını kabul eder. Örneğin “Mohamed Salah” için “Salah”, “Robin van Persie” için “Van Persie” de doğru yanıttır.
 
