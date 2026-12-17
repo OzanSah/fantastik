@@ -154027,7 +154027,8 @@
       "countries": [
         "Moldova"
       ],
-      "countrySource": "Wikidata P1532: country for sport"
+      "countrySource": "Wikidata P1532: country for sport",
+      "ratingBand": "1-4"
     },
     {
       "id": "ofb-Q55364035",
@@ -190262,7 +190263,8 @@
       "countries": [
         "Bosna Hersek"
       ],
-      "countrySource": "Wikidata P1532: country for sport"
+      "countrySource": "Wikidata P1532: country for sport",
+      "ratingBand": "1-4"
     },
     {
       "id": "ofb-Q24006455",
@@ -240305,7 +240307,8 @@
       "sportCountries": [],
       "citizenships": [],
       "countries": [],
-      "countrySource": ""
+      "countrySource": "",
+      "ratingBand": "1-4"
     },
     {
       "id": "ofb-Q2076838",
@@ -423599,7 +423602,8 @@
       "sportCountries": [],
       "citizenships": [],
       "countries": [],
-      "countrySource": ""
+      "countrySource": "",
+      "ratingBand": "1-4"
     },
     {
       "id": "ofb-Q21403420",
@@ -446274,7 +446278,8 @@
       "countries": [
         "Almanya"
       ],
-      "countrySource": "Wikidata P1532: country for sport"
+      "countrySource": "Wikidata P1532: country for sport",
+      "ratingBand": "1-4"
     },
     {
       "id": "ofb-Q5461823",
@@ -474709,7 +474714,8 @@
         "Birleşik Krallık",
         "İngiltere"
       ],
-      "countrySource": "Wikidata P1532: country for sport"
+      "countrySource": "Wikidata P1532: country for sport",
+      "ratingBand": "1-4"
     },
     {
       "id": "ofb-Q247780",
@@ -515515,7 +515521,8 @@
         "Arjantin",
         "İtalya"
       ],
-      "countrySource": "Wikidata P1532: country for sport"
+      "countrySource": "Wikidata P1532: country for sport",
+      "ratingBand": "1-4"
     },
     {
       "id": "ofb-Q12201448",
@@ -572547,7 +572554,8 @@
       "countries": [
         "İtalya"
       ],
-      "countrySource": "Wikidata P27: citizenship"
+      "countrySource": "Wikidata P27: citizenship",
+      "ratingBand": "1-4"
     },
     {
       "id": "ofb-Q19047002",
@@ -644745,7 +644753,8 @@
       "countries": [
         "Avusturya"
       ],
-      "countrySource": "Wikidata P1532: country for sport"
+      "countrySource": "Wikidata P1532: country for sport",
+      "ratingBand": "1-4"
     },
     {
       "id": "ofb-Q25917543",
@@ -653063,7 +653072,8 @@
       "countries": [
         "Almanya"
       ],
-      "countrySource": "Wikidata P1532: country for sport"
+      "countrySource": "Wikidata P1532: country for sport",
+      "ratingBand": "1-4"
     },
     {
       "id": "ofb-Q117187756",

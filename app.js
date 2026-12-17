@@ -4,6 +4,7 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const normalized = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('tr').replace(/[^a-z0-9]/g,'');
   const POINTS = [10, 9, 6, 3];
+  const TURN_SECONDS = 20;
   const CUSTOM_KEY = 'kariyer-avi-custom-profiles-v1';
   const MATCH_SIZE_KEY = 'kariyer-avi-match-size-v1';
   const PLAYER_COUNT_KEY = 'kariyer-avi-player-count-v1';
@@ -17,8 +18,8 @@
   let match = null;
   let roundTimerInterval = null;
   const messages={
-    tr:{player:'Oyuncu',round:'TUR {n} / {total}',clue:'İPUCU {n}',guessPlaceholder:'Oyuncunun adını yaz…',timeLeft:'Kalan süre',correctTitle:'{name} doğru bildi!',correctCopy:'{score} puan kazandı.{bonus}',bonusCopy:' Rating bonusu: ×{multiplier}.',wrong:'“{guess}” doğru değil.',nextTurn:'Şimdi sıra {name}’de.',passed:'{name} pas geçti.',hintOpened:'Ek ipucu açıldı. Bu tahmin hakkı {score} puan.',allWrongTitle:'Bu turda doğru tahmin çıkmadı.',allWrongCopy:'Tur 0 puanla tamamlandı.',timeUpTitle:'Süre doldu!',timeUpCopy:'60 saniye içinde doğru tahmin gelmedi. Tur 0 puanla tamamlandı.',guess:'Tahmin et',requestHint:'Ek ipucu iste <span>−{score} puan</span>',pass:'Pas ver <span>→</span>',next:'Sonraki futbolcu <span>→</span>',showResult:'Maç sonucunu gör',matchComplete:'MAÇ TAMAMLANDI',matchFinished:'Maç tamamlandı',finalResult:'Final skoru',draw:'Maç berabere bitti.',won:'{name} maçı kazandı.',restart:'Yeni maç başlat <span>↻</span>',endMatch:'Maçı bitir',newMatch:'Yeni maç',hintLabel:'İPUCU {n}',position:'Mevki',article:'Oyuncu maddesi',guessCount:'eşleşme',guessMore:'eşleşme · daha fazla sonuç için birkaç harf daha yaz',poolStats:'Havuzda {total} oyuncu profili var. {open} profilde kariyer dönemi kaynakta halen açık görünüyor; bu sayı aktiflik için yaklaşık bir işarettir. Kulüp geçmişleri Wikidata ve OpenFootballBase açık verilerinden geliyor.',highScoreDate:{locale:'tr-TR'}},
-    en:{player:'Player',round:'ROUND {n} / {total}',clue:'CLUE {n}',guessPlaceholder:'Type the player’s name…',timeLeft:'Time left',correctTitle:'{name} guessed correctly!',correctCopy:'Scored {score} points.{bonus}',bonusCopy:' Rating bonus: ×{multiplier}.',wrong:'“{guess}” is not correct.',nextTurn:'It’s {name}’s turn.',passed:'{name} passed.',hintOpened:'Extra clue revealed. This guess is now worth {score} points.',allWrongTitle:'Nobody guessed correctly this round.',allWrongCopy:'The round ends with 0 points.',timeUpTitle:'Time is up!',timeUpCopy:'No correct guess in 60 seconds. The round ends with 0 points.',guess:'Guess',requestHint:'Request a clue <span>−{score} points</span>',pass:'Pass <span>→</span>',next:'Next player <span>→</span>',showResult:'Show match results',matchComplete:'MATCH COMPLETE',matchFinished:'Match complete',finalResult:'Final score',draw:'The match is a draw.',won:'{name} wins the match.',restart:'Start a new match <span>↻</span>',endMatch:'End match',newMatch:'New match',hintLabel:'CLUE {n}',position:'Position',article:'Player profile',guessCount:'match',guessMore:'matches · type a few more letters to narrow it down',poolStats:'The pool has {total} player profiles. {open} profiles have an open career spell in the source data; this is only a rough indicator of activity. Club histories come from Wikidata and OpenFootballBase.',highScoreDate:{locale:'en-GB'}}
+    tr:{player:'Oyuncu',round:'TUR {n} / {total}',clue:'İPUCU {n}',guessPlaceholder:'Oyuncunun adını yaz…',timeLeft:'Kalan süre',correctTitle:'{name} doğru bildi!',correctCopy:'{score} puan kazandı.{bonus}',bonusCopy:' Rating bonusu: ×{multiplier}.',wrong:'“{guess}” doğru değil.',nextTurn:'Şimdi sıra {name}’de.',passed:'{name} pas geçti.',hintOpened:'Ek ipucu açıldı. Bu tahmin hakkı {score} puan.',allWrongTitle:'Bu turda doğru tahmin çıkmadı.',allWrongCopy:'Tur 0 puanla tamamlandı.',timeUpTitle:'Süre doldu!',timeUpCopy:'Son tahmin hakkının 20 saniyesi doldu. Tur 0 puanla tamamlandı.',turnTimeUp:'Süren doldu.',guess:'Tahmin et',requestHint:'Ek ipucu iste <span>−{score} puan</span>',pass:'Pas ver <span>→</span>',next:'Sonraki futbolcu <span>→</span>',showResult:'Maç sonucunu gör',matchComplete:'MAÇ TAMAMLANDI',matchFinished:'Maç tamamlandı',finalResult:'Final skoru',draw:'Maç berabere bitti.',won:'{name} maçı kazandı.',restart:'Yeni maç başlat <span>↻</span>',endMatch:'Maçı bitir',newMatch:'Yeni maç',hintLabel:'İPUCU {n}',position:'Mevki',article:'Oyuncu maddesi',guessCount:'eşleşme',guessMore:'eşleşme · daha fazla sonuç için birkaç harf daha yaz',poolStats:'Havuzda {total} oyuncu profili var. {open} profilde kariyer dönemi kaynakta halen açık görünüyor; bu sayı aktiflik için yaklaşık bir işarettir. Kulüp geçmişleri Wikidata ve OpenFootballBase açık verilerinden geliyor.',highScoreDate:{locale:'tr-TR'}},
+    en:{player:'Player',round:'ROUND {n} / {total}',clue:'CLUE {n}',guessPlaceholder:'Type the player’s name…',timeLeft:'Time left',correctTitle:'{name} guessed correctly!',correctCopy:'Scored {score} points.{bonus}',bonusCopy:' Rating bonus: ×{multiplier}.',wrong:'“{guess}” is not correct.',nextTurn:'It’s {name}’s turn.',passed:'{name} passed.',hintOpened:'Extra clue revealed. This guess is now worth {score} points.',allWrongTitle:'Nobody guessed correctly this round.',allWrongCopy:'The round ends with 0 points.',timeUpTitle:'Time is up!',timeUpCopy:'The final 20-second guess window expired. The round ends with 0 points.',turnTimeUp:'Time expired.',guess:'Guess',requestHint:'Request a clue <span>−{score} points</span>',pass:'Pass <span>→</span>',next:'Next player <span>→</span>',showResult:'Show match results',matchComplete:'MATCH COMPLETE',matchFinished:'Match complete',finalResult:'Final score',draw:'The match is a draw.',won:'{name} wins the match.',restart:'Start a new match <span>↻</span>',endMatch:'End match',newMatch:'New match',hintLabel:'CLUE {n}',position:'Position',article:'Player profile',guessCount:'match',guessMore:'matches · type a few more letters to narrow it down',poolStats:'The pool has {total} player profiles. {open} profiles have an open career spell in the source data; this is only a rough indicator of activity. Club histories come from Wikidata and OpenFootballBase.',highScoreDate:{locale:'en-GB'}}
   };
   const countryEnglish={'Türkiye':'Türkiye','İspanya':'Spain','İtalya':'Italy','Fransa':'France','Almanya':'Germany','İngiltere':'England','Portekiz':'Portugal','Hollanda':'Netherlands','Arjantin':'Argentina','Brezilya':'Brazil','Mısır':'Egypt','Fildişi Sahili':'Ivory Coast','Sırbistan':'Serbia','Hırvatistan':'Croatia','Japonya':'Japan','Güney Kore':'South Korea','İran':'Iran','Avustralya':'Australia','Gana':'Ghana','Nijerya':'Nigeria','Senegal':'Senegal','Kamerun':'Cameroon','Fas':'Morocco','Belçika':'Belgium','İsviçre':'Switzerland','Avusturya':'Austria','İskoçya':'Scotland','Galler':'Wales','İrlanda':'Ireland','Amerika Birleşik Devletleri':'United States','Meksika':'Mexico','Şili':'Chile','Kolombiya':'Colombia','Uruguay':'Uruguay','Fildişi Kıyısı':'Ivory Coast'};
   const countryName=value=>language==='en'?(countryEnglish[value]||value):value;
@@ -46,7 +47,7 @@
     'nav.tabs':'Game sections','button[data-tab="match"]':'<span>01</span> Match','button[data-tab="rules"]':'<span>02</span> Rules','button[data-tab="records"]':'<span>03</span> High scores',
     '.setup-card .section-heading .eyebrow':'SET UP A MATCH','.setup-card h2':'Who is playing?','#playerCountLabel':'Players','#roundCountLabel':'Rounds',
     '#roundCount option[value="5"]':'5 rounds · quick match','#roundCount option[value="10"]':'10 rounds · full match',
-    '#retiredLimitNote':'Players whose last recorded club spell ended in 2020 or earlier count as retired: at most 1 in 5 rounds and 2 in 10 rounds.','#timerNote':'You have 60 seconds for each player.',
+    '#retiredLimitNote':'Players whose last recorded club spell ended in 2020 or earlier count as retired: at most 1 in 5 rounds and 2 in 10 rounds.','#timerNote':'Each guess opportunity has 20 seconds. The timer resets when a clue appears or the turn changes.',
     '#startMatch':'Start match <span>→</span>','#scoringNote':'The first clue is free. Each extra clue reduces that guess’s points.',
     '.how-card .eyebrow':'HOW TO PLAY','.how-card h3':'More clues,<br>fewer points.','.how-card > p:not(.eyebrow)':'Pass or guess. Turns rotate between players, and the first player changes with each new footballer.','button[data-open-tab="rules"]':'See the scoring table <span>↗</span>',
     '.game-topline .eyebrow':'WHO IS THIS PLAYER?','#turnEyebrow':'YOUR TURN','.points-bubble small':'POINTS','#guessFieldLabel':'Your guess','#guessSubmit':'Guess','#matchScoreEyebrow':'MATCH SCORE','#matchScoreHeading':'Scoreboard','#scoreStepsHeading':'POINT VALUES','#bonusNote':'Rating 1–4: flashing star and ×5 bonus. Rating 5: steady star and ×2 bonus. The multiplier applies after the clue penalty.',
@@ -243,7 +244,7 @@
   function beginMatch(){
     const inputs=$$('[data-player-name]');
     const names=inputs.map((input,index)=>input.value.trim()||`${t('player')} ${index+1}`);
-    match={names,scores:names.map(()=>0),total:Number($('#roundCount').value),round:-1,starter:0,stage:0,profile:null,retiredCount:0,revealed:1,hintTaken:false,ended:false,secondsLeft:60};
+    match={names,scores:names.map(()=>0),total:Number($('#roundCount').value),round:-1,starter:0,stage:0,profile:null,retiredCount:0,revealed:1,hintTaken:false,ended:false,secondsLeft:TURN_SECONDS};
     localStorage.setItem(MATCH_SIZE_KEY,String(match.total));
     localStorage.setItem(PLAYER_COUNT_KEY,String(names.length));
     $('#setupPanel').classList.add('is-hidden');$('#gamePanel').classList.remove('is-hidden');
@@ -252,7 +253,7 @@
   function startRound(){
     stopRoundTimer();
     if(match.round+1>=match.total){finishMatch();return;}
-    match.round+=1;match.starter=match.round%match.names.length;match.stage=0;match.revealed=1;match.hintTaken=false;match.ended=false;match.secondsLeft=60;match.profile=selectProfile();
+    match.round+=1;match.starter=match.round%match.names.length;match.stage=0;match.revealed=1;match.hintTaken=false;match.ended=false;match.secondsLeft=TURN_SECONDS;match.profile=selectProfile();
     $('#roundResult').classList.add('is-hidden');$('#roundResult').innerHTML='';$('#gameMessage').textContent='';$('#gameMessage').className='game-message';$('#guessInput').value='';closeGuessSuggestions();
     $('#nextRound').classList.add('is-hidden');$('#guessForm').classList.remove('is-hidden');$('#gameActions').classList.remove('is-hidden');$('#passTurn').classList.remove('is-hidden');
     renderMatch();
@@ -264,7 +265,7 @@
   function ratingMultiplier(profile){const group=ratingGroup(profile);return group==='low'?5:group==='five'?2:1;}
   function currentScore(){return Math.max(0,currentBase()-(match.hintTaken?2:0))*ratingMultiplier(match.profile);}
   function timerText(seconds){const minutes=Math.floor(seconds/60),remainder=seconds%60;return `${String(minutes).padStart(2,'0')}:${String(remainder).padStart(2,'0')}`;}
-  function updateRoundTimer(){const timer=$('#roundTimer');if(!match||match.ended)return;const left=Math.max(0,match.secondsLeft);timer.textContent=timerText(left);timer.classList.toggle('timer-warning',left<=10);timer.setAttribute('aria-label',`${t('timeLeft')}: ${left} ${language==='en'?'seconds':'saniye'}`);if(left===0){stopRoundTimer();endRound(t('timeUpTitle'),t('timeUpCopy'),null);}}
+  function updateRoundTimer(){const timer=$('#roundTimer');if(!match||match.ended)return;const left=Math.max(0,match.secondsLeft);timer.textContent=timerText(left);timer.classList.toggle('timer-warning',left<=10);timer.setAttribute('aria-label',`${t('timeLeft')}: ${left} ${language==='en'?'seconds':'saniye'}`);if(left===0){stopRoundTimer();if(match.stage>=3){endRound(t('timeUpTitle'),t('timeUpCopy'),null);}else{advanceOpportunity(t('turnTimeUp'),'bad');}}}
   function startRoundTimer(){stopRoundTimer();updateRoundTimer();roundTimerInterval=window.setInterval(()=>{if(!match||match.ended){stopRoundTimer();return;}match.secondsLeft-=1;updateRoundTimer();},1000);}
   function stopRoundTimer(){if(roundTimerInterval!==null){window.clearInterval(roundTimerInterval);roundTimerInterval=null;}}
   function renderMatch(message='',kind=''){
@@ -286,7 +287,7 @@
     $('#passTurn').innerHTML=t('pass');
     $('#guessInput').placeholder=t('guessPlaceholder');$('#guessSubmit').textContent=t('guess');
     $('#gameHintList').innerHTML=clues.slice(0,activeClueIndex).map((clue,index)=>`<div class="revealed-hint"><span>${t('hintLabel',{n:index+1})}</span>${esc(clue)}</div>`).join('');
-    $('#roundTimer').textContent=timerText(match.secondsLeft??60);$('#roundTimer').classList.toggle('timer-warning',(match.secondsLeft??60)<=10);
+    $('#roundTimer').textContent=timerText(match.secondsLeft??TURN_SECONDS);$('#roundTimer').classList.toggle('timer-warning',(match.secondsLeft??TURN_SECONDS)<=10);
     const hintAvailable=match.stage>0&&!match.hintTaken&&match.revealed<clues.length;
     $('#requestHint').classList.toggle('is-hidden',!hintAvailable);
     $('#passTurn').disabled=match.ended;
@@ -308,12 +309,12 @@
   }
   function requestHint(){
     if(!match||match.ended||match.hintTaken||match.revealed>=match.profile.clues.length)return;
-    match.revealed+=1;match.hintTaken=true;$('#gameMessage').textContent=t('hintOpened',{score:currentScore()});$('#gameMessage').className='game-message';renderMatch($('#gameMessage').textContent,'');
+    match.revealed+=1;match.hintTaken=true;match.secondsLeft=TURN_SECONDS;$('#gameMessage').textContent=t('hintOpened',{score:currentScore()});$('#gameMessage').className='game-message';renderMatch($('#gameMessage').textContent,'');startRoundTimer();
   }
   function advanceOpportunity(reason,kind=''){
     if(match.stage>=3){endRound(t('allWrongTitle'),t('allWrongCopy'),null);return;}
-    match.stage+=1;match.hintTaken=false;$('#guessInput').value='';closeGuessSuggestions();
-    const nextName=match.names[currentPlayer()];renderMatch(`${reason} ${t('nextTurn',{name:nextName})}`,kind);
+    match.stage+=1;match.hintTaken=false;match.secondsLeft=TURN_SECONDS;$('#guessInput').value='';closeGuessSuggestions();
+    const nextName=match.names[currentPlayer()];renderMatch(`${reason} ${t('nextTurn',{name:nextName})}`,kind);startRoundTimer();
   }
   function passTurn(){if(!match||match.ended)return;advanceOpportunity(t('passed',{name:match.names[currentPlayer()]}));}
   function portraitMarkup(profile,small=false){

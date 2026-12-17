@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="lookup.css">
   <link rel="stylesheet" href="autocomplete.css">
-  <script src="players.js" defer></script>
+  <script src="players.js?v=big4-pool-1" defer></script>
   <script src="data/wikidata_player_catalog.js" defer></script>
-  <script src="data/openfootballbase_player_catalog.js?v=ea-fc27-ratings-4" defer></script>
-  <script src="data/player_exclusions.js" defer></script>
-  <script src="app.js?v=pool-ea-rating-bands-24" defer></script>
+  <script src="data/openfootballbase_player_catalog.js?v=ea-fc27-ratings-7-manual-low-ratings" defer></script>
+  <script src="data/player_exclusions.js?v=pool-turkiye-1" defer></script>
+  <script src="app.js?v=per-clue-timer-20s" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -52,7 +52,7 @@
             <div id="playerInputs" class="player-inputs"></div>
             <label class="field rounds-field"><span id="roundCountLabel">Tur sayısı</span><select id="roundCount"><option value="5">5 tur · kısa maç</option><option value="10">10 tur · tam maç</option></select></label>
             <p id="retiredLimitNote" class="micro-copy">Son kulüp kaydı 2020 veya daha eski olan oyuncular emekli kabul edilir: 5 turda en fazla 1, 10 turda en fazla 2 kez çıkar.</p>
-            <p id="timerNote" class="micro-copy">Her futbolcu sorusu için 1 dakika.</p>
+            <p id="timerNote" class="micro-copy">Her tahmin hakkı için 20 saniye. İpucu açılınca veya sıra değişince sayaç yenilenir.</p>
             <button id="startMatch" class="button button-primary button-wide" type="button">Maçı başlat <span>→</span></button>
             <p id="scoringNote" class="micro-copy">İlk ipucu ücretsiz. Ek ipucu geldikçe o tahmin hakkının puanı düşer.</p>
             <p id="poolStats" class="micro-copy"></p>
@@ -68,7 +68,7 @@
 
         <div id="gamePanel" class="game-layout is-hidden">
           <div class="game-main panel">
-            <div class="game-topline"><span id="roundLabel" class="step-chip">TUR 1 / 5</span><span id="roundTimer" class="timer-chip" aria-label="Soru için kalan süre">00:30</span><span class="eyebrow">KİM BU FUTBOLCU?</span><button id="endMatch" class="quiet-button" type="button">Maçı bitir</button></div>
+            <div class="game-topline"><span id="roundLabel" class="step-chip">TUR 1 / 5</span><span id="roundTimer" class="timer-chip" aria-label="Soru için kalan süre">00:20</span><span class="eyebrow">KİM BU FUTBOLCU?</span><button id="endMatch" class="quiet-button" type="button">Maçı bitir</button></div>
             <div class="turn-heading"><div><p id="turnEyebrow" class="eyebrow">SIRA</p><h2 id="turnName">Oyuncu 1</h2></div><div class="points-bubble"><strong id="availablePoints">10</strong><small>PUAN</small></div></div>
             <div class="clue-box"><div class="clue-box-heading"><span id="clueNumber" class="clue-number">İPUCU 1</span><span id="bonusStar" class="bonus-star is-hidden" aria-label="Rating bonusu">★</span></div><p id="clueText">İpucu burada görünür.</p></div>
             <div id="gameHintList" class="revealed-hints"></div>
