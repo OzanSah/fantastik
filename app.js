@@ -64,7 +64,7 @@
     'nav.tabs':'Game sections','button[data-tab="match"]':'<span>01</span> Match','button[data-tab="rules"]':'<span>02</span> Rules','button[data-tab="records"]':'<span>03</span> High scores',
     '.setup-card .section-heading .eyebrow':'SET UP A MATCH','.setup-card h2':'Who is playing?','#playerCountLabel':'Players','#roundCountLabel':'Rounds',
     '#roundCount option[value="5"]':'5 rounds · quick match','#roundCount option[value="10"]':'10 rounds · full match',
-    '#difficultyLabel':'Game mode','#difficulty option[value="normal"]':'Normal · full pool','#difficulty option[value="easy"]':'Easy',
+    '#difficultyLabel':'Game mode','#difficulty option[value="normal"]':'Normal','#difficulty option[value="easy"]':'Easy',
     '#retiredLimitNote':'Players whose last recorded club spell ended in 2020 or earlier count as retired: at most 1 in 5 rounds and 2 in 10 rounds.','#timerNote':'Each guess opportunity has 20 seconds. The timer resets when a clue appears or the turn changes.',
     '#multiPlayerRuleNote':'3 kişide puan 25’ten, 4 kişide 22’den başlar. Pas/yanlış 1, ek ipucu 2 puan düşürür; puan sıfırlanınca tur biter. İlk dört tahmin hakkından sonra ad ve soyad harf ipuçları açılır.','#twoPlayerRuleEyebrow':'2 PLAYERS · 4 GUESS CHANCES','#multiPlayerRuleCopy':'The score starts at 25 with 3 players and 22 with 4. Passing or a wrong answer costs 1 point; an extra clue costs 2. The round ends at 0. First-name and surname initial clues unlock after the first four guess chances.',
     '#startMatch':'Start match <span>→</span>','#scoringNote':'The first clue is free. Each extra clue reduces that guess’s points.',
