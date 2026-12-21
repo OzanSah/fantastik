@@ -66,7 +66,7 @@
     '#roundCount option[value="5"]':'5 rounds · quick match','#roundCount option[value="10"]':'10 rounds · full match',
     '#difficultyLabel':'Game mode','#difficulty option[value="normal"]':'Normal · full pool','#difficulty option[value="easy"]':'Easy',
     '#retiredLimitNote':'Players whose last recorded club spell ended in 2020 or earlier count as retired: at most 1 in 5 rounds and 2 in 10 rounds.','#timerNote':'Each guess opportunity has 20 seconds. The timer resets when a clue appears or the turn changes.',
-    '#multiPlayerRuleNote':'With 3 or 4 players, the score drops by 2 after each pass or wrong answer: it starts at 16 or 24. First-name and surname letter clues unlock after the first four guess chances.','#twoPlayerRuleEyebrow':'2 PLAYERS · 4 GUESS CHANCES','#multiPlayerRuleCopy':'There are 8 guess chances with 3 players and 12 with 4. The score starts at 16 or 24 and drops by 2 after each pass or wrong answer. First-name and surname letter clues unlock after the fourth guess chance.',
+    '#multiPlayerRuleNote':'3 kişide puan 12’den, 4 kişide 25’ten başlar; her pas/yanlışta 2 azalır. İlk dört tahmin hakkından sonra ad ve soyad harf ipuçları açılır.','#twoPlayerRuleEyebrow':'2 PLAYERS · 4 GUESS CHANCES','#multiPlayerRuleCopy':'There are 6 guess chances with 3 players and 13 with 4. The score starts at 12 or 25 and drops by 2 after each pass or wrong answer. First-name and surname letter clues unlock after the fourth guess chance.',
     '#startMatch':'Start match <span>→</span>','#scoringNote':'The first clue is free. Each extra clue reduces that guess’s points.',
     '.how-card .eyebrow':'HOW TO PLAY','.how-card h3':'More clues,<br>fewer points.','.how-card > p:not(.eyebrow)':'Pass or guess. Turns rotate between players, and the first player changes with each new footballer.','button[data-open-tab="rules"]':'See the scoring table <span>↗</span>',
     '.game-topline .eyebrow':'WHO IS THIS PLAYER?','#turnEyebrow':'YOUR TURN','.points-bubble small':'POINTS','#guessFieldLabel':'Your guess','#guessSubmit':'Guess','#matchScoreEyebrow':'MATCH SCORE','#matchScoreHeading':'Scoreboard','#scoreStepsHeading':'POINT VALUES','#bonusNote':'Rating 1–4: flashing star and ×5 bonus. Rating 5: steady star and ×2 bonus. The multiplier applies after the clue penalty.',
@@ -277,8 +277,8 @@
     $('#setupPanel').classList.add('is-hidden');$('#gamePanel').classList.remove('is-hidden');
     startRound();
   }
-  function opportunityLimit(target=match){return target?.names?.length>2?4*(target.names.length-1):4;}
-  function basePoints(target=match){return target?.names?.length>2?2*opportunityLimit(target):POINTS[target?.stage]??0;}
+  function opportunityLimit(target=match){return target?.names?.length>2?(target.names.length===3?6:13):4;}
+  function basePoints(target=match){return target?.names?.length>2?(target.names.length===3?12:25):POINTS[target?.stage]??0;}
   function startRound(){
     stopRoundTimer();
     if(match.round+1>=match.total){finishMatch();return;}
