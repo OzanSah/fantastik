@@ -48,6 +48,16 @@
       const overtone=audio.createOscillator(),overtoneGain=audio.createGain();overtone.type='sine';overtone.frequency.setValueAtTime(frequency*2,at);overtoneGain.gain.setValueAtTime(.0001,at);overtoneGain.gain.exponentialRampToValueAtTime(tones.gain*.16,at+.01);overtoneGain.gain.exponentialRampToValueAtTime(.0001,at+tones.duration*.72);overtone.connect(overtoneGain);overtoneGain.connect(audio.destination);overtone.start(at);overtone.stop(at+tones.duration+.01);
     });
   }
+  function playFailureTone(){
+    const audio=getSoundEngine();if(!audio)return;
+    const start=audio.currentTime+.025,duration=1.85;
+    const master=audio.createGain();master.gain.setValueAtTime(.0001,start);master.gain.exponentialRampToValueAtTime(.2,start+.08);master.gain.setValueAtTime(.2,start+1.12);master.gain.exponentialRampToValueAtTime(.0001,start+duration);master.connect(audio.destination);
+    [[480,.72,'triangle'],[960,.16,'sine'],[240,.1,'sine']].forEach(([base,level,type],index)=>{
+      const oscillator=audio.createOscillator(),gain=audio.createGain(),offset=index===2?.48:0;
+      oscillator.type=type;oscillator.frequency.setValueAtTime(base,start+offset);oscillator.frequency.exponentialRampToValueAtTime(base*.53,start+duration);
+      gain.gain.setValueAtTime(level,start+offset);oscillator.connect(gain);gain.connect(master);oscillator.start(start+offset);oscillator.stop(start+duration+.03);
+    });
+  }
   function playReaction(text,interrupt=true,rate=.88){
     if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;
     if(interrupt)window.speechSynthesis.cancel();
@@ -428,7 +438,7 @@
     return `<div class="answer-card"><div class="answer-info"><div class="answer-name-row">${portraitMarkup(profile,true)}<h3>${esc(profile.name)}</h3></div><p>${esc(countryName(profile.country||''))}</p>${sourceMeta}<div class="answer-clubs">${clubBadges(profile)}</div>${playerArticleMarkup(profile)}</div></div>`;
   }
   function endRound(title,copy,winner){
-    if(winner===null)playReaction(language==='en'?'Nooo!':'Yoo!',true,.9);
+    if(winner===null)playFailureTone();
     stopRoundTimer();match.ended=true;$('#guessForm').classList.add('is-hidden');$('#requestHint').classList.add('is-hidden');$('#passTurn').classList.add('is-hidden');$('#roundResult').classList.remove('is-hidden');
     match.result={title,copy,winner,score:winner===null?null:currentScore()};renderRoundResult();
     $('#gameMessage').textContent='';$('#nextRound').classList.remove('is-hidden');$('#nextRound').innerHTML=match.round+1>=match.total?t('showResult'):t('next');renderScoreRows();
