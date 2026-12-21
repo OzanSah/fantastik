@@ -32,11 +32,23 @@
     if(last.length)clues.push(language==='en'?`The surname starts with ${last[0]}.`:`Soyadının ilk harfi: ${last[0]}.`);
     return clues.slice(0,count);
   }
+  const TURKISH_BIG_FOUR=['fenerbahce','galatasaray','besiktas','trabzonspor'];
+  const playedForTurkishBigFour=profile=>(profile.turkeyClubs||[]).some(club=>TURKISH_BIG_FOUR.some(team=>normalized(club).includes(team)));
+  function addEasyTurkeyClue(clues,profile){
+    if(match?.difficulty!=='easy'||!profile.playedInTurkey)return clues;
+    const isStarOutsideBigFour=Number(profile.adminRating)===8&&!playedForTurkishBigFour(profile);
+    if(!isStarOutsideBigFour&&profile.turkeyClubs?.some(club=>normalized(clues[0]||'').includes(normalized(club))))return clues;
+    const clue=isStarOutsideBigFour
+      ?(language==='en'?"This player also played in Türkiye, but not for any of the Big Four.":"Türkiye'de de oynadı ama 4 büyüklerde oynamadı.")
+      :(language==='en'?'This player played for a club in Türkiye.':'Bu futbolcu Türkiye\'de bir kulüpte oynadı.');
+    if(!normalized(clues[0]||'').includes(normalized(clue)))clues[0]=`${clue} ${clues[0]||''}`.trim();
+    return clues;
+  }
   function getClues(profile){
     let clues;
     if(language!=='en'){
       clues=[...(profile.clues||[])];
-      if(match?.difficulty==='easy'&&profile.playedInTurkey&&!profile.turkeyClubs?.some(club=>normalized(clues[0]||'').includes(normalized(club))))clues[0]=`Bu futbolcu Türkiye'de bir kulüpte oynadı. ${clues[0]||''}`.trim();
+      addEasyTurkeyClue(clues,profile);
     }else{
       const career=profile.career?.length?profile.career:(profile.clubs||[]).map(item=>typeof item==='string'?{name:item}:item);
       const nameOf=row=>row?.name||row?.club||'';
@@ -53,7 +65,7 @@
       clues.push(clubs.length?`Career clubs: ${clubs.join(', ')}.`:'The player has played for several clubs.');
       while(clues.length<4)clues.splice(clues.length-1,0,clues[0]||'This player has a professional football career.');
       clues=clues.slice(0,4);
-      if(match?.difficulty==='easy'&&profile.playedInTurkey&&!profile.turkeyClubs?.some(club=>normalized(clues[0]||'').includes(normalized(club))))clues[0]=`This player played for a club in Türkiye. ${clues[0]||''}`.trim();
+      addEasyTurkeyClue(clues,profile);
     }
     if(match&&match.names.length>2)clues.push(...letterClues(profile,2));
     return clues;
