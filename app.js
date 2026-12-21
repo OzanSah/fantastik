@@ -25,6 +25,13 @@
     if(soundEngine.state==='suspended')soundEngine.resume().catch(()=>{});
     return soundEngine;
   }
+  function playCountdownBeep(secondsLeft){
+    const audio=getSoundEngine();if(!audio)return;
+    const oscillator=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
+    oscillator.type='square';oscillator.frequency.setValueAtTime(secondsLeft<=1?1040:secondsLeft<=3?880:740,now);
+    gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.006);gain.gain.exponentialRampToValueAtTime(.001,now+.11);
+    oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(now);oscillator.stop(now+.12);
+  }
   function playApplause(clueNumber){
     const audio=getSoundEngine();if(!audio)return;
     const intensity=[1,.72,.48,.3][Math.min(4,Math.max(1,clueNumber))-1];
@@ -40,10 +47,10 @@
       source.connect(filter);filter.connect(gain);gain.connect(audio.destination);source.start(at);source.stop(at+.055);
     }
   }
-  function playReaction(text,interrupt=true){
+  function playReaction(text,interrupt=true,rate=.88){
     if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;
     if(interrupt)window.speechSynthesis.cancel();
-    const voice=new SpeechSynthesisUtterance(text);voice.lang=language==='en'?'en-US':'tr-TR';voice.rate=.88;voice.pitch=.82;voice.volume=.8;
+    const voice=new SpeechSynthesisUtterance(text);voice.lang=language==='en'?'en-US':'tr-TR';voice.rate=rate;voice.pitch=.82;voice.volume=.8;
     const preferred=window.speechSynthesis.getVoices().find(item=>item.lang.toLowerCase().startsWith(language==='en'?'en':'tr'));if(preferred)voice.voice=preferred;
     window.speechSynthesis.speak(voice);
   }
@@ -312,6 +319,7 @@
     return selected;
   }
   function beginMatch(){
+    getSoundEngine();
     const inputs=$$('[data-player-name]');
     const names=inputs.map((input,index)=>input.value.trim()||`${t('player')} ${index+1}`);
     match={names,scores:names.map(()=>0),total:Number($('#roundCount').value),difficulty:$('#difficulty').value,round:-1,starter:0,stage:0,profile:null,retiredCount:0,revealed:1,hintTaken:false,remainingPoints:names.length===3?25:names.length>3?22:null,ended:false,secondsLeft:TURN_SECONDS};
@@ -323,7 +331,7 @@
   function startRound(){
     stopRoundTimer();
     if(match.round+1>=match.total){finishMatch();return;}
-    match.round+=1;match.starter=match.round%match.names.length;match.stage=0;match.revealed=1;match.hintTaken=false;match.ended=false;match.secondsLeft=TURN_SECONDS;match.profile=selectProfile();
+    match.round+=1;match.starter=match.round%match.names.length;match.stage=0;match.revealed=1;match.hintTaken=false;match.ended=false;match.secondsLeft=TURN_SECONDS;match.lastCountdownBeep=null;match.profile=selectProfile();
     $('#roundResult').classList.add('is-hidden');$('#roundResult').innerHTML='';$('#gameMessage').textContent='';$('#gameMessage').className='game-message';$('#guessInput').value='';closeGuessSuggestions();
     $('#nextRound').classList.add('is-hidden');$('#guessForm').classList.remove('is-hidden');$('#gameActions').classList.remove('is-hidden');$('#passTurn').classList.remove('is-hidden');
     renderMatch();
@@ -336,7 +344,7 @@
   function ratingMultiplier(profile){const group=ratingGroup(profile);return group==='low'?5:group==='five'?2:1;}
   function currentScore(){const cluePenalty=match.names.length<=2&&match.hintTaken?2:0;return Math.max(0,currentBase()-cluePenalty)*ratingMultiplier(match.profile);}
   function timerText(seconds){const minutes=Math.floor(seconds/60),remainder=seconds%60;return `${String(minutes).padStart(2,'0')}:${String(remainder).padStart(2,'0')}`;}
-  function updateRoundTimer(){const timer=$('#roundTimer');if(!match||match.ended)return;const left=Math.max(0,match.secondsLeft);timer.textContent=timerText(left);timer.classList.toggle('timer-warning',left<=10);timer.setAttribute('aria-label',`${t('timeLeft')}: ${left} ${language==='en'?'seconds':'saniye'}`);if(left===0){stopRoundTimer();if(match.names.length<=2&&match.stage>=3){endRound(t('timeUpTitle'),t('timeUpCopy'),null);}else{advanceOpportunity(t('turnTimeUp'),'bad');}}}
+  function updateRoundTimer(){const timer=$('#roundTimer');if(!match||match.ended)return;const left=Math.max(0,match.secondsLeft);timer.textContent=timerText(left);timer.classList.toggle('timer-warning',left<=10);timer.setAttribute('aria-label',`${t('timeLeft')}: ${left} ${language==='en'?'seconds':'saniye'}`);if(left<=5&&match.lastCountdownBeep!==left){match.lastCountdownBeep=left;playCountdownBeep(left);}if(left===0){stopRoundTimer();if(match.names.length<=2&&match.stage>=3){endRound(t('timeUpTitle'),t('timeUpCopy'),null);}else{advanceOpportunity(t('turnTimeUp'),'bad');}}}
   function startRoundTimer(){stopRoundTimer();updateRoundTimer();roundTimerInterval=window.setInterval(()=>{if(!match||match.ended){stopRoundTimer();return;}match.secondsLeft-=1;updateRoundTimer();},1000);}
   function stopRoundTimer(){if(roundTimerInterval!==null){window.clearInterval(roundTimerInterval);roundTimerInterval=null;}}
   function renderMatch(message='',kind=''){
@@ -384,15 +392,15 @@
   function requestHint(){
     if(!match||match.ended||match.hintTaken||match.revealed>=getClues(match.profile).length||(match.names.length>2&&(match.stage<4&&match.revealed>=4||match.remainingPoints<=2)))return;
     if(match.names.length>2)match.remainingPoints-=2;
-    match.revealed+=1;match.hintTaken=true;match.secondsLeft=TURN_SECONDS;$('#gameMessage').textContent=t('hintOpened',{score:currentScore()});$('#gameMessage').className='game-message';renderMatch($('#gameMessage').textContent,'');startRoundTimer();
+    match.revealed+=1;match.hintTaken=true;match.secondsLeft=TURN_SECONDS;match.lastCountdownBeep=null;$('#gameMessage').textContent=t('hintOpened',{score:currentScore()});$('#gameMessage').className='game-message';renderMatch($('#gameMessage').textContent,'');startRoundTimer();
   }
   function advanceOpportunity(reason,kind=''){
     if(match.names.length>2){match.remainingPoints-=1;if(match.remainingPoints<=0){endRound(t('allWrongTitle'),t('allWrongCopy'),null);return;}}
     else if(match.stage>=3){endRound(t('allWrongTitle'),t('allWrongCopy'),null);return;}
-    match.stage+=1;match.hintTaken=false;match.secondsLeft=TURN_SECONDS;$('#guessInput').value='';closeGuessSuggestions();
+    match.stage+=1;match.hintTaken=false;match.secondsLeft=TURN_SECONDS;match.lastCountdownBeep=null;$('#guessInput').value='';closeGuessSuggestions();
     const nextName=match.names[currentPlayer()];renderMatch(`${reason} ${t('nextTurn',{name:nextName})}`,kind);announceTurn(nextName);startRoundTimer();
   }
-  function passTurn(){if(!match||match.ended)return;playReaction(language==='en'?'Huh!':'Hıh!');advanceOpportunity(t('passed',{name:match.names[currentPlayer()]}));}
+  function passTurn(){if(!match||match.ended)return;playReaction(language==='en'?'Pass!':'Pas!');advanceOpportunity(t('passed',{name:match.names[currentPlayer()]}));}
   function portraitMarkup(profile,small=false){
     const url=safeImageUrl(profile.photo);
     return `<div class="portrait ${small?'portrait-small':''}">${url?`<img src="${esc(url)}" alt="${esc(profile.name)}" loading="lazy" onerror="this.remove()">`:''}</div>`;
@@ -418,7 +426,7 @@
     return `<div class="answer-card"><div class="answer-info"><div class="answer-name-row">${portraitMarkup(profile,true)}<h3>${esc(profile.name)}</h3></div><p>${esc(countryName(profile.country||''))}</p>${sourceMeta}<div class="answer-clubs">${clubBadges(profile)}</div>${playerArticleMarkup(profile)}</div></div>`;
   }
   function endRound(title,copy,winner){
-    if(winner===null)playReaction(language==='en'?'Aww!':'Yaaa!');
+    if(winner===null)playReaction(language==='en'?'Awwwwww!':'Yaaaaaaaaaa!',true,.62);
     stopRoundTimer();match.ended=true;$('#guessForm').classList.add('is-hidden');$('#requestHint').classList.add('is-hidden');$('#passTurn').classList.add('is-hidden');$('#roundResult').classList.remove('is-hidden');
     match.result={title,copy,winner,score:winner===null?null:currentScore()};renderRoundResult();
     $('#gameMessage').textContent='';$('#nextRound').classList.remove('is-hidden');$('#nextRound').innerHTML=match.round+1>=match.total?t('showResult'):t('next');renderScoreRows();
