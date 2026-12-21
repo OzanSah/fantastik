@@ -19,7 +19,6 @@
   let match = null;
   let roundTimerInterval = null;
   let soundEngine = null;
-  let applauseNoise = null;
   function getSoundEngine(){
     if(!soundEngine){const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return null;soundEngine=new AudioContext();}
     if(soundEngine.state==='suspended')soundEngine.resume().catch(()=>{});
@@ -32,20 +31,22 @@
     gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.006);gain.gain.exponentialRampToValueAtTime(.001,now+.11);
     oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(now);oscillator.stop(now+.12);
   }
-  function playApplause(clueNumber){
+  function playSuccessTone(clueNumber){
     const audio=getSoundEngine();if(!audio)return;
-    const intensity=[1,.72,.48,.3][Math.min(4,Math.max(1,clueNumber))-1];
-    const duration=[2.2,1.65,1.15,.75][Math.min(4,Math.max(1,clueNumber))-1];
-    const count=Math.round(38*intensity);
-    if(!applauseNoise){applauseNoise=audio.createBuffer(1,audio.sampleRate*.055,audio.sampleRate);const samples=applauseNoise.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;}
+    const tones=[
+      {notes:[783.99,1046.5],gain:.18,step:.18,duration:.48},
+      {notes:[783.99,1046.5],gain:.15,step:.15,duration:.39},
+      {notes:[783.99,1046.5],gain:.12,step:.12,duration:.31},
+      {notes:[783.99,1046.5],gain:.09,step:.1,duration:.23}
+    ][Math.min(4,Math.max(1,clueNumber))-1];
     const start=audio.currentTime+.015;
-    for(let i=0;i<count;i++){
-      const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
-      source.buffer=applauseNoise;filter.type='bandpass';filter.frequency.value=900+Math.random()*1900;filter.Q.value=.55+Math.random()*.8;
-      const at=start+Math.random()*duration,peak=(.045+Math.random()*.09)*intensity;
-      gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(peak,at+.003);gain.gain.exponentialRampToValueAtTime(.001,at+.045);
-      source.connect(filter);filter.connect(gain);gain.connect(audio.destination);source.start(at);source.stop(at+.055);
-    }
+    tones.notes.forEach((frequency,index)=>{
+      const oscillator=audio.createOscillator(),gain=audio.createGain(),at=start+index*tones.step;
+      oscillator.type='sine';oscillator.frequency.setValueAtTime(frequency,at);
+      gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(tones.gain,at+.012);gain.gain.exponentialRampToValueAtTime(.0001,at+tones.duration);
+      oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(at);oscillator.stop(at+tones.duration+.01);
+      const overtone=audio.createOscillator(),overtoneGain=audio.createGain();overtone.type='sine';overtone.frequency.setValueAtTime(frequency*2,at);overtoneGain.gain.setValueAtTime(.0001,at);overtoneGain.gain.exponentialRampToValueAtTime(tones.gain*.16,at+.01);overtoneGain.gain.exponentialRampToValueAtTime(.0001,at+tones.duration*.72);overtone.connect(overtoneGain);overtoneGain.connect(audio.destination);overtone.start(at);overtone.stop(at+tones.duration+.01);
+    });
   }
   function playReaction(text,interrupt=true,rate=.88){
     if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;
@@ -385,7 +386,7 @@
     if(isCorrect(match.profile,guess)){
       const winner=currentPlayer();const score=currentScore();match.scores[winner]+=score;
       const multiplier=ratingMultiplier(match.profile);
-      playApplause(match.revealed);
+      playSuccessTone(match.revealed);
       endRound(t('correctTitle',{name:match.names[winner]}),t('correctCopy',{score,bonus:multiplier>1?t('bonusCopy',{multiplier}):''}),winner);
     }else advanceOpportunity(t('wrong',{guess}),'bad');
   }
@@ -426,7 +427,7 @@
     return `<div class="answer-card"><div class="answer-info"><div class="answer-name-row">${portraitMarkup(profile,true)}<h3>${esc(profile.name)}</h3></div><p>${esc(countryName(profile.country||''))}</p>${sourceMeta}<div class="answer-clubs">${clubBadges(profile)}</div>${playerArticleMarkup(profile)}</div></div>`;
   }
   function endRound(title,copy,winner){
-    if(winner===null)playReaction(language==='en'?'Awwwwww!':'Yaaaaaaaaaa!',true,.62);
+    if(winner===null)playReaction(language==='en'?'Nooo!':'Yoo!',true,.9);
     stopRoundTimer();match.ended=true;$('#guessForm').classList.add('is-hidden');$('#requestHint').classList.add('is-hidden');$('#passTurn').classList.add('is-hidden');$('#roundResult').classList.remove('is-hidden');
     match.result={title,copy,winner,score:winner===null?null:currentScore()};renderRoundResult();
     $('#gameMessage').textContent='';$('#nextRound').classList.remove('is-hidden');$('#nextRound').innerHTML=match.round+1>=match.total?t('showResult'):t('next');renderScoreRows();
