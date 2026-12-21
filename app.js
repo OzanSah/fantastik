@@ -110,7 +110,7 @@
   }
   const staticEnglish={
     '.brand strong':'Football Guessing Game','.brand small':'A family football guessing game','.prototype-label':'PLAYABLE PROTOTYPE',
-    '.intro-row .eyebrow':'GUESS THE PLAYER FROM THEIR CLUBS','.intro-row h1':'Know the career.<br><em>Guess the player.</em>','.intro-copy':'Clues start hard and get easier. Guess early to score more.',
+    '.intro-row .eyebrow':'GUESS THE PLAYER FROM THEIR CLUBS','.intro-row h1':'Know the career. <em>Guess the player.</em>','.intro-copy':'Clues start hard and get easier. Guess early to score more.',
     'nav.tabs':'Game sections','button[data-tab="match"]':'<span>01</span> Match','button[data-tab="rules"]':'<span>02</span> Rules','button[data-tab="records"]':'<span>03</span> High scores',
     '.setup-card .section-heading .eyebrow':'SET UP A MATCH','.setup-card h2':'Who is playing?','#playerCountLabel':'Players','#roundCountLabel':'Rounds',
     '#roundCount option[value="5"]':'5 rounds · quick match','#roundCount option[value="10"]':'10 rounds · full match',
@@ -326,6 +326,7 @@
     match={names,scores:names.map(()=>0),total:Number($('#roundCount').value),difficulty:$('#difficulty').value,round:-1,starter:0,stage:0,profile:null,retiredCount:0,revealed:1,hintTaken:false,remainingPoints:names.length===3?25:names.length>3?22:null,ended:false,secondsLeft:TURN_SECONDS};
     localStorage.setItem(MATCH_SIZE_KEY,String(match.total));
     localStorage.setItem(PLAYER_COUNT_KEY,String(names.length));
+    document.body.classList.add('game-running');
     $('#setupPanel').classList.add('is-hidden');$('#gamePanel').classList.remove('is-hidden');
     startRound();
   }
@@ -457,7 +458,7 @@
     $('#highScoreRows').innerHTML=rows.map((row,index)=>`<div class="high-score-row"><span class="high-score-name"><b>${index+1}</b>${esc(row.name)}</span><strong>${Number(row.score)}</strong><time datetime="${esc(row.completedAt)}">${esc(new Intl.DateTimeFormat(messages[language].highScoreDate.locale,{dateStyle:'medium',timeStyle:'short'}).format(new Date(row.completedAt)))}</time></div>`).join('');
     $('#highScoreEmpty').classList.toggle('is-hidden',rows.length>0);
   }
-  function resetMatch(){stopRoundTimer();match=null;$('#gamePanel').classList.add('is-hidden');$('#setupPanel').classList.remove('is-hidden');$('#endMatch').textContent=t('endMatch');$('#guessForm').classList.remove('is-hidden');$('#passTurn').classList.remove('is-hidden');$('#roundResult').classList.add('is-hidden');$('#playerCount').value='2';renderPlayerInputs(2);}
+  function resetMatch(){stopRoundTimer();match=null;document.body.classList.remove('game-running');$('#gamePanel').classList.add('is-hidden');$('#setupPanel').classList.remove('is-hidden');$('#endMatch').textContent=t('endMatch');$('#guessForm').classList.remove('is-hidden');$('#passTurn').classList.remove('is-hidden');$('#roundResult').classList.add('is-hidden');$('#playerCount').value='2';renderPlayerInputs(2);}
   $('#startMatch').addEventListener('click',beginMatch);
   $('#guessForm').addEventListener('submit',submitGuess);
   $('#guessInput').addEventListener('input',event=>renderGuessSuggestions(event.target.value));
