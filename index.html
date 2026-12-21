@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101c19">
   <title>Futbolcu Tahmin Oyunu</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=setup-options-1">
   <link rel="stylesheet" href="lookup.css">
   <link rel="stylesheet" href="autocomplete.css">
   <script src="players.js?v=big4-pool-1" defer></script>
@@ -13,7 +13,7 @@
   <script src="data/openfootballbase_player_catalog.js?v=ea-fc27-ratings-7-manual-low-ratings" defer></script>
   <script src="data/player_exclusions.js?v=master-zero-ratings-1" defer></script>
   <script src="data/player_admin_ratings.js?v=master-admin-ratings-1" defer></script>
-  <script src="app.js?v=master-ratings-2" defer></script>
+  <script src="app.js?v=setup-options-1" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -49,8 +49,10 @@
               <div><p class="eyebrow">MAÇI KUR</p><h2>Kimler oynuyor?</h2></div>
               <span class="step-chip" id="playerCountBadge">2 OYUNCU</span>
             </div>
-            <label class="field rounds-field"><span id="playerCountLabel">Katılımcı sayısı</span><select id="playerCount"><option value="1">1 kişi</option><option value="2" selected>2 kişi</option><option value="3">3 kişi</option><option value="4">4 kişi</option></select></label>
-            <label class="field rounds-field"><span id="difficultyLabel">Oyun modu</span><select id="difficulty"><option value="normal" selected>Normal · tüm havuz</option><option value="easy">Kolay · rating 7–9</option></select></label>
+            <div class="setup-options">
+              <label class="field"><span id="playerCountLabel">Katılımcı sayısı</span><select id="playerCount"><option value="1">1 kişi</option><option value="2" selected>2 kişi</option><option value="3">3 kişi</option><option value="4">4 kişi</option></select></label>
+              <label class="field"><span id="difficultyLabel">Oyun modu</span><select id="difficulty"><option value="normal" selected>Normal · tüm havuz</option><option value="easy">Kolay</option></select></label>
+            </div>
             <div id="playerInputs" class="player-inputs"></div>
             <label class="field rounds-field"><span id="roundCountLabel">Tur sayısı</span><select id="roundCount"><option value="5">5 tur · kısa maç</option><option value="10">10 tur · tam maç</option></select></label>
             <p id="retiredLimitNote" class="micro-copy">Son kulüp kaydı 2020 veya daha eski olan oyuncular emekli kabul edilir: 5 turda en fazla 1, 10 turda en fazla 2 kez çıkar.</p>

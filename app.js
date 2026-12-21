@@ -54,7 +54,7 @@
     'nav.tabs':'Game sections','button[data-tab="match"]':'<span>01</span> Match','button[data-tab="rules"]':'<span>02</span> Rules','button[data-tab="records"]':'<span>03</span> High scores',
     '.setup-card .section-heading .eyebrow':'SET UP A MATCH','.setup-card h2':'Who is playing?','#playerCountLabel':'Players','#roundCountLabel':'Rounds',
     '#roundCount option[value="5"]':'5 rounds · quick match','#roundCount option[value="10"]':'10 rounds · full match',
-    '#difficultyLabel':'Game mode','#difficulty option[value="normal"]':'Normal · full pool','#difficulty option[value="easy"]':'Easy · ratings 7–9',
+    '#difficultyLabel':'Game mode','#difficulty option[value="normal"]':'Normal · full pool','#difficulty option[value="easy"]':'Easy',
     '#retiredLimitNote':'Players whose last recorded club spell ended in 2020 or earlier count as retired: at most 1 in 5 rounds and 2 in 10 rounds.','#timerNote':'Each guess opportunity has 20 seconds. The timer resets when a clue appears or the turn changes.',
     '#startMatch':'Start match <span>→</span>','#scoringNote':'The first clue is free. Each extra clue reduces that guess’s points.',
     '.how-card .eyebrow':'HOW TO PLAY','.how-card h3':'More clues,<br>fewer points.','.how-card > p:not(.eyebrow)':'Pass or guess. Turns rotate between players, and the first player changes with each new footballer.','button[data-open-tab="rules"]':'See the scoring table <span>↗</span>',
