@@ -451,6 +451,11 @@
   }
   function endRound(title,copy,winner){
     if(winner===null)playFailureTone();
+    const answerName=match.profile.name;
+    const announcement=winner===null
+      ?(language==='en'?`Unfortunately, this player's name is ${answerName}.`:`Maalesef bu oyuncunun adı ${answerName}.`)
+      :(language==='en'?`Yes, this player's name is ${answerName}.`:`Evet, bu oyuncunun adı ${answerName}.`);
+    window.setTimeout(()=>playReaction(announcement,true,.84),winner===null?1400:550);
     stopRoundTimer();match.ended=true;$('#guessForm').classList.add('is-hidden');$('#requestHint').classList.add('is-hidden');$('#passTurn').classList.add('is-hidden');$('#roundResult').classList.remove('is-hidden');
     match.result={title,copy,winner,score:winner===null?null:currentScore()};renderRoundResult();
     $('#gameMessage').textContent='';$('#nextRound').classList.remove('is-hidden');$('#nextRound').innerHTML=match.round+1>=match.total?t('showResult'):t('next');renderScoreRows();
