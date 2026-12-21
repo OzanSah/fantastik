@@ -50,8 +50,8 @@
   }
   function playFailureTone(){
     const audio=getSoundEngine();if(!audio)return;
-    const start=audio.currentTime+.025,duration=1.85;
-    const master=audio.createGain();master.gain.setValueAtTime(.0001,start);master.gain.exponentialRampToValueAtTime(.2,start+.08);master.gain.setValueAtTime(.2,start+1.12);master.gain.exponentialRampToValueAtTime(.0001,start+duration);master.connect(audio.destination);
+    const start=audio.currentTime+.025,duration=3.05;
+    const master=audio.createGain();master.gain.setValueAtTime(.0001,start);master.gain.exponentialRampToValueAtTime(.2,start+.08);master.gain.setValueAtTime(.2,start+2.3);master.gain.exponentialRampToValueAtTime(.0001,start+duration);master.connect(audio.destination);
     [[480,.72,'triangle'],[960,.16,'sine'],[240,.1,'sine']].forEach(([base,level,type],index)=>{
       const oscillator=audio.createOscillator(),gain=audio.createGain(),offset=index===2?.48:0;
       oscillator.type=type;oscillator.frequency.setValueAtTime(base,start+offset);oscillator.frequency.exponentialRampToValueAtTime(base*.53,start+duration);
