@@ -76,6 +76,13 @@
     const preferred=window.speechSynthesis.getVoices().find(item=>item.lang.toLowerCase().startsWith(language==='en'?'en':'tr'));if(preferred)voice.voice=preferred;
     window.speechSynthesis.speak(voice);
   }
+  function queueReaction(text,delay,rate=.88){
+    if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;
+    const speech=window.speechSynthesis;speech.cancel();
+    const voice=new SpeechSynthesisUtterance(text);voice.lang=language==='en'?'en-US':'tr-TR';voice.rate=rate;voice.pitch=.82;voice.volume=.8;
+    const preferred=speech.getVoices().find(item=>item.lang.toLowerCase().startsWith(language==='en'?'en':'tr'));if(preferred)voice.voice=preferred;
+    speech.speak(voice);speech.pause();window.setTimeout(()=>speech.resume(),delay);
+  }
   function announceTurn(name){playReaction(language==='en'?`${name}'s turn.`:`Sıradaki oyuncu ${name}.`,false);}
   const messages={
     tr:{player:'Oyuncu',round:'TUR {n} / {total}',clue:'İPUCU {n}',guessPlaceholder:'Oyuncunun adını yaz…',timeLeft:'Kalan süre',correctTitle:'{name} doğru bildi!',correctCopy:'{score} puan kazandı.{bonus}',bonusCopy:' Rating bonusu: ×{multiplier}.',wrong:'“{guess}” doğru değil.',nextTurn:'Şimdi sıra {name}’de.',passed:'{name} pas geçti.',hintOpened:'Ek ipucu açıldı. Bu tahmin hakkı {score} puan.',allWrongTitle:'Bu turda doğru tahmin çıkmadı.',allWrongCopy:'Tur 0 puanla tamamlandı.',timeUpTitle:'Süre doldu!',timeUpCopy:'Son tahmin hakkının 20 saniyesi doldu. Tur 0 puanla tamamlandı.',turnTimeUp:'Süren doldu.',guess:'Tahmin et',requestHint:'Ek ipucu iste <span>−{score} puan</span>',pass:'Pas ver <span>→</span>',next:'Sonraki futbolcu <span>→</span>',showResult:'Maç sonucunu gör',matchComplete:'MAÇ TAMAMLANDI',matchFinished:'Maç tamamlandı',finalResult:'Final skoru',draw:'Maç berabere bitti.',won:'{name} maçı kazandı.',restart:'Yeni maç başlat <span>↻</span>',endMatch:'Maçı bitir',newMatch:'Yeni maç',hintLabel:'İPUCU {n}',position:'Mevki',article:'Oyuncu maddesi',guessCount:'eşleşme',guessMore:'eşleşme · daha fazla sonuç için birkaç harf daha yaz',poolStats:'Havuzda {total} oyuncu profili var. {open} profilde kariyer dönemi kaynakta halen açık görünüyor; bu sayı aktiflik için yaklaşık bir işarettir. Kulüp geçmişleri Wikidata ve OpenFootballBase açık verilerinden geliyor.',highScoreDate:{locale:'tr-TR'}},
@@ -455,7 +462,7 @@
     const announcement=winner===null
       ?(language==='en'?`Unfortunately, this player's name is ${answerName}.`:`Maalesef bu oyuncunun adı ${answerName}.`)
       :(language==='en'?`Yes, this player's name is ${answerName}.`:`Evet, bu oyuncunun adı ${answerName}.`);
-    window.setTimeout(()=>playReaction(announcement,true,.84),winner===null?3200:550);
+    queueReaction(announcement,winner===null?3200:550,.84);
     stopRoundTimer();match.ended=true;$('#guessForm').classList.add('is-hidden');$('#requestHint').classList.add('is-hidden');$('#passTurn').classList.add('is-hidden');$('#roundResult').classList.remove('is-hidden');
     match.result={title,copy,winner,score:winner===null?null:currentScore()};renderRoundResult();
     $('#gameMessage').textContent='';$('#nextRound').classList.remove('is-hidden');$('#nextRound').innerHTML=match.round+1>=match.total?t('showResult'):t('next');renderScoreRows();
