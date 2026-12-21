@@ -19,10 +19,22 @@
   let match = null;
   let roundTimerInterval = null;
   let soundEngine = null;
+  let failureAudioBuffer = null;
+  let failureAudioPromise = null;
   function getSoundEngine(){
     if(!soundEngine){const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return null;soundEngine=new AudioContext();}
     if(soundEngine.state==='suspended')soundEngine.resume().catch(()=>{});
     return soundEngine;
+  }
+  function loadFailureAudio(){
+    if(failureAudioPromise)return failureAudioPromise;
+    const audio=getSoundEngine();if(!audio)return Promise.resolve(null);
+    failureAudioPromise=fetch(new URL('sounds/failure-yoo-3s.wav',document.baseURI))
+      .then(response=>{if(!response.ok)throw new Error('Failure sound could not load');return response.arrayBuffer();})
+      .then(data=>audio.decodeAudioData(data))
+      .then(buffer=>(failureAudioBuffer=buffer))
+      .catch(()=>null);
+    return failureAudioPromise;
   }
   function playCountdownBeep(secondsLeft){
     const audio=getSoundEngine();if(!audio)return;
@@ -50,13 +62,12 @@
   }
   function playFailureTone(){
     const audio=getSoundEngine();if(!audio)return;
-    const start=audio.currentTime+.025,duration=3.05;
-    const master=audio.createGain();master.gain.setValueAtTime(.0001,start);master.gain.exponentialRampToValueAtTime(.2,start+.08);master.gain.setValueAtTime(.2,start+2.3);master.gain.exponentialRampToValueAtTime(.0001,start+duration);master.connect(audio.destination);
-    [[480,.72,'triangle'],[960,.16,'sine'],[240,.1,'sine']].forEach(([base,level,type],index)=>{
-      const oscillator=audio.createOscillator(),gain=audio.createGain(),offset=index===2?.48:0;
-      oscillator.type=type;oscillator.frequency.setValueAtTime(base,start+offset);oscillator.frequency.exponentialRampToValueAtTime(base*.53,start+duration);
-      gain.gain.setValueAtTime(level,start+offset);oscillator.connect(gain);gain.connect(master);oscillator.start(start+offset);oscillator.stop(start+duration+.03);
-    });
+    const play=buffer=>{
+      if(!buffer)return;
+      if(audio.state==='suspended')audio.resume().catch(()=>{});
+      const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;gain.gain.value=.88;source.connect(gain);gain.connect(audio.destination);source.start();
+    };
+    if(failureAudioBuffer)play(failureAudioBuffer);else loadFailureAudio().then(play);
   }
   function playReaction(text,interrupt=true,rate=.88){
     if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;
@@ -331,6 +342,7 @@
   }
   function beginMatch(){
     getSoundEngine();
+    loadFailureAudio();
     const inputs=$$('[data-player-name]');
     const names=inputs.map((input,index)=>input.value.trim()||`${t('player')} ${index+1}`);
     match={names,scores:names.map(()=>0),total:Number($('#roundCount').value),difficulty:$('#difficulty').value,round:-1,starter:0,stage:0,profile:null,retiredCount:0,revealed:1,hintTaken:false,remainingPoints:names.length===3?25:names.length>3?22:null,ended:false,secondsLeft:TURN_SECONDS};
