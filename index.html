@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101c19">
   <title>Futbolcu Tahmin Oyunu</title>
-  <link rel="stylesheet" href="styles.css?v=extended-player-clues-4">
+  <link rel="stylesheet" href="styles.css?v=compact-setup-rules-1">
   <link rel="stylesheet" href="lookup.css">
   <link rel="stylesheet" href="autocomplete.css">
   <script src="players.js?v=big4-pool-1" defer></script>
@@ -13,7 +13,7 @@
   <script src="data/openfootballbase_player_catalog.js?v=ea-fc27-ratings-7-manual-low-ratings" defer></script>
   <script src="data/player_exclusions.js?v=master-zero-ratings-1" defer></script>
   <script src="data/player_admin_ratings.js?v=master-admin-ratings-1" defer></script>
-  <script src="app.js?v=round-sounds-2" defer></script>
+  <script src="app.js?v=compact-setup-rules-1" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -55,12 +55,16 @@
             </div>
             <div id="playerInputs" class="player-inputs"></div>
             <label class="field rounds-field"><span id="roundCountLabel">Tur sayısı</span><select id="roundCount"><option value="5">5 tur · kısa maç</option><option value="10">10 tur · tam maç</option></select></label>
-            <p id="retiredLimitNote" class="micro-copy">Son kulüp kaydı 2020 veya daha eski olan oyuncular emekli kabul edilir: 5 turda en fazla 1, 10 turda en fazla 2 kez çıkar.</p>
-            <p id="timerNote" class="micro-copy">Her tahmin hakkı için 20 saniye. İpucu açılınca veya sıra değişince sayaç yenilenir.</p>
-            <p id="multiPlayerRuleNote" class="micro-copy">3 kişide puan 25’ten, 4 kişide 22’den başlar. Pas/yanlış 1, ek ipucu 2 puan düşürür; puan sıfırlanınca tur biter. İlk dört tahmin hakkından sonra ad ve soyad harf ipuçları açılır.</p>
             <button id="startMatch" class="button button-primary button-wide" type="button">Maçı başlat <span>→</span></button>
-            <p id="scoringNote" class="micro-copy">İlk ipucu ücretsiz. Ek ipucu geldikçe o tahmin hakkının puanı düşer.</p>
-            <p id="poolStats" class="micro-copy"></p>
+            <p id="quickRules" class="micro-copy setup-quick-rules">20 saniye · Pas/yanlış −1 · Ek ipucu −2</p>
+            <details class="setup-details">
+              <summary>Kurallar ve havuz bilgisi</summary>
+              <p id="scoringNote" class="micro-copy">İlk ipucu ücretsiz. Ek ipucu geldikçe o tahmin hakkının puanı düşer.</p>
+              <p id="retiredLimitNote" class="micro-copy">Son kulüp kaydı 2020 veya daha eski olan oyuncular emekli kabul edilir: 5 turda en fazla 1, 10 turda en fazla 2 kez çıkar.</p>
+              <p id="multiPlayerRuleNote" class="micro-copy">3 kişide puan 25’ten, 4 kişide 22’den başlar. Pas/yanlış 1, ek ipucu 2 puan düşürür; puan sıfırlanınca tur biter. İlk dört tahmin hakkından sonra ad ve soyad harf ipuçları açılır.</p>
+              <p id="timerNote" class="micro-copy">Her tahmin hakkı için 20 saniye. İpucu açılınca veya sıra değişince sayaç yenilenir.</p>
+              <p id="poolStats" class="micro-copy"></p>
+            </details>
           </div>
           <aside class="panel how-card">
             <div class="mini-pitch"><span class="pitch-circle"></span><span class="pitch-line"></span><b>10</b><b>7</b><b>4</b><b>1</b></div>
