@@ -11,7 +11,7 @@
   const HIGH_SCORES_KEY = 'futbolcu-tahmin-high-scores-v1';
   const LANGUAGE_KEY = 'futbolcu-tahmin-language-v1';
   const excludedNames = new Set((window.PLAYER_EXCLUDED_NAMES||[]).map(normalized));
-  const adminRatings = new Map(Object.entries(window.PLAYER_ADMIN_RATINGS||{}).map(([name,rating])=>[normalized(name),Number(rating)]));
+  const adminRatings = new Map(Object.entries(window.PLAYER_ADMIN_RATINGS||{}).map(([name,rating])=>[normalized(name),rating]));
 
   let language = localStorage.getItem(LANGUAGE_KEY)==='en'?'en':'tr';
   let savedProfiles = readSaved();
