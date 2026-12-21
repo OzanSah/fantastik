@@ -11,6 +11,7 @@
   const HIGH_SCORES_KEY = 'futbolcu-tahmin-high-scores-v1';
   const LANGUAGE_KEY = 'futbolcu-tahmin-language-v1';
   const excludedNames = new Set((window.PLAYER_EXCLUDED_NAMES||[]).map(normalized));
+  const adminRatings = new Map(Object.entries(window.PLAYER_ADMIN_RATINGS||{}).map(([name,rating])=>[normalized(name),Number(rating)]));
 
   let language = localStorage.getItem(LANGUAGE_KEY)==='en'?'en':'tr';
   let savedProfiles = readSaved();
@@ -24,7 +25,11 @@
   const countryEnglish={'Türkiye':'Türkiye','İspanya':'Spain','İtalya':'Italy','Fransa':'France','Almanya':'Germany','İngiltere':'England','Portekiz':'Portugal','Hollanda':'Netherlands','Arjantin':'Argentina','Brezilya':'Brazil','Mısır':'Egypt','Fildişi Sahili':'Ivory Coast','Sırbistan':'Serbia','Hırvatistan':'Croatia','Japonya':'Japan','Güney Kore':'South Korea','İran':'Iran','Avustralya':'Australia','Gana':'Ghana','Nijerya':'Nigeria','Senegal':'Senegal','Kamerun':'Cameroon','Fas':'Morocco','Belçika':'Belgium','İsviçre':'Switzerland','Avusturya':'Austria','İskoçya':'Scotland','Galler':'Wales','İrlanda':'Ireland','Amerika Birleşik Devletleri':'United States','Meksika':'Mexico','Şili':'Chile','Kolombiya':'Colombia','Uruguay':'Uruguay','Fildişi Kıyısı':'Ivory Coast'};
   const countryName=value=>language==='en'?(countryEnglish[value]||value):value;
   function getClues(profile){
-    if(language!=='en')return profile.clues||[];
+    if(language!=='en'){
+      const clues=[...(profile.clues||[])];
+      if(match?.difficulty==='easy'&&profile.playedInTurkey&&!profile.turkeyClubs?.some(club=>normalized(clues[0]||'').includes(normalized(club))))clues[0]=`Bu futbolcu Türkiye'de bir kulüpte oynadı. ${clues[0]||''}`.trim();
+      return clues;
+    }
     const career=profile.career?.length?profile.career:(profile.clubs||[]).map(item=>typeof item==='string'?{name:item}:item);
     const nameOf=row=>row?.name||row?.club||'';
     const first=nameOf(career[0]),second=nameOf(career[1]);
@@ -39,7 +44,9 @@
     if(third&&nameOf(third))clues.push(`The player also represented ${nameOf(third)}${years(third)}.`);
     clues.push(clubs.length?`Career clubs: ${clubs.join(', ')}.`:'The player has played for several clubs.');
     while(clues.length<4)clues.splice(clues.length-1,0,clues[0]||'This player has a professional football career.');
-    return clues.slice(0,4);
+    const result=clues.slice(0,4);
+    if(match?.difficulty==='easy'&&profile.playedInTurkey&&!profile.turkeyClubs?.some(club=>normalized(result[0]||'').includes(normalized(club))))result[0]=`This player played for a club in Türkiye. ${result[0]||''}`.trim();
+    return result;
   }
   const staticEnglish={
     '.brand strong':'Football Guessing Game','.brand small':'A family football guessing game','.prototype-label':'PLAYABLE PROTOTYPE',
@@ -47,6 +54,7 @@
     'nav.tabs':'Game sections','button[data-tab="match"]':'<span>01</span> Match','button[data-tab="rules"]':'<span>02</span> Rules','button[data-tab="records"]':'<span>03</span> High scores',
     '.setup-card .section-heading .eyebrow':'SET UP A MATCH','.setup-card h2':'Who is playing?','#playerCountLabel':'Players','#roundCountLabel':'Rounds',
     '#roundCount option[value="5"]':'5 rounds · quick match','#roundCount option[value="10"]':'10 rounds · full match',
+    '#difficultyLabel':'Game mode','#difficulty option[value="normal"]':'Normal · full pool','#difficulty option[value="easy"]':'Easy · ratings 7–9',
     '#retiredLimitNote':'Players whose last recorded club spell ended in 2020 or earlier count as retired: at most 1 in 5 rounds and 2 in 10 rounds.','#timerNote':'Each guess opportunity has 20 seconds. The timer resets when a clue appears or the turn changes.',
     '#startMatch':'Start match <span>→</span>','#scoringNote':'The first clue is free. Each extra clue reduces that guess’s points.',
     '.how-card .eyebrow':'HOW TO PLAY','.how-card h3':'More clues,<br>fewer points.','.how-card > p:not(.eyebrow)':'Pass or guess. Turns rotate between players, and the first player changes with each new footballer.','button[data-open-tab="rules"]':'See the scoring table <span>↗</span>',
@@ -101,23 +109,30 @@
     const openFootball=(window.OPENFOOTBALLBASE_PLAYER_CATALOG||[]).filter(profile=>profile.playable);
     const merged=[...wikidata,...openFootball,...window.PLAYER_POOL,...savedProfiles];
     const profiles=new Map();
+    const applyAdminRating=profile=>{
+      const ratingData=adminRatings.get(normalized(profile.name));
+      const rating=typeof ratingData==='object'?Number(ratingData.rating):Number(ratingData);
+      if(!Number.isFinite(rating))return profile;
+      const updated={...profile};
+      updated.adminRating=rating;
+      updated.playedInTurkey=typeof ratingData==='object'&&Boolean(ratingData.playedInTurkey);
+      if(typeof ratingData==='object'&&Array.isArray(ratingData.turkeyClubs))updated.turkeyClubs=ratingData.turkeyClubs;
+      if(rating>=1&&rating<=4){updated.ratingBand='1-4';delete updated.rating;}
+      else if(rating===5){updated.rating=5;delete updated.ratingBand;}
+      else if(rating>=6){updated.ratingBand='6+';delete updated.rating;}
+      return updated;
+    };
     for(const profile of merged){
       const key=normalized(profile.name);
       const prior=profiles.get(key);
-      if(!prior){profiles.set(key,profile);continue;}
+      if(!prior){profiles.set(key,applyAdminRating(profile));continue;}
       const clubs=[...(prior.clubs||[]),...(profile.clubs||[])];
       const uniqueClubs=[...new Map(clubs.map(item=>{
         const name=typeof item==='string'?item:item.name||'';
         return [normalized(name),item];
       })).values()];
       const merged={...prior,...profile,clubs:uniqueClubs};
-      if(merged.eaFc&&Number.isFinite(Number(merged.eaFc.overallRating))){
-        const overall=Number(merged.eaFc.overallRating);
-        if(overall<=74){merged.ratingBand='1-4';delete merged.rating;}
-        else if(overall===75){merged.rating=5;delete merged.ratingBand;}
-        else{merged.ratingBand='6+';delete merged.rating;}
-      }
-      profiles.set(key,merged);
+      profiles.set(key,applyAdminRating(merged));
     }
     return [...profiles.values()].filter(profile=>!excludedNames.has(normalized(profile.name))).map(profile=>refreshCatalogClues(profile));
   }
@@ -229,7 +244,8 @@
     return years.length>0&&Math.max(...years)<=2020;
   }
   function selectProfile(){
-    const profiles=allProfiles();
+    const all=allProfiles();
+    const profiles=match?.difficulty==='easy'?all.filter(profile=>[7,8,9].includes(Number(profile.adminRating))):all;
     const choices=profiles.filter(profile=>profile.id!==previousId);
     const noImmediateRepeat=choices.length ? choices : profiles;
     const retiredLimit=match?.total===5?1:match?.total===10?2:Infinity;
@@ -244,7 +260,7 @@
   function beginMatch(){
     const inputs=$$('[data-player-name]');
     const names=inputs.map((input,index)=>input.value.trim()||`${t('player')} ${index+1}`);
-    match={names,scores:names.map(()=>0),total:Number($('#roundCount').value),round:-1,starter:0,stage:0,profile:null,retiredCount:0,revealed:1,hintTaken:false,ended:false,secondsLeft:TURN_SECONDS};
+    match={names,scores:names.map(()=>0),total:Number($('#roundCount').value),difficulty:$('#difficulty').value,round:-1,starter:0,stage:0,profile:null,retiredCount:0,revealed:1,hintTaken:false,ended:false,secondsLeft:TURN_SECONDS};
     localStorage.setItem(MATCH_SIZE_KEY,String(match.total));
     localStorage.setItem(PLAYER_COUNT_KEY,String(names.length));
     $('#setupPanel').classList.add('is-hidden');$('#gamePanel').classList.remove('is-hidden');
