@@ -18,6 +18,35 @@
   let previousId = null;
   let match = null;
   let roundTimerInterval = null;
+  let soundEngine = null;
+  let applauseNoise = null;
+  function getSoundEngine(){
+    if(!soundEngine){const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return null;soundEngine=new AudioContext();}
+    if(soundEngine.state==='suspended')soundEngine.resume().catch(()=>{});
+    return soundEngine;
+  }
+  function playApplause(clueNumber){
+    const audio=getSoundEngine();if(!audio)return;
+    const intensity=[1,.72,.48,.3][Math.min(4,Math.max(1,clueNumber))-1];
+    const duration=[2.2,1.65,1.15,.75][Math.min(4,Math.max(1,clueNumber))-1];
+    const count=Math.round(38*intensity);
+    if(!applauseNoise){applauseNoise=audio.createBuffer(1,audio.sampleRate*.055,audio.sampleRate);const samples=applauseNoise.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;}
+    const start=audio.currentTime+.015;
+    for(let i=0;i<count;i++){
+      const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+      source.buffer=applauseNoise;filter.type='bandpass';filter.frequency.value=900+Math.random()*1900;filter.Q.value=.55+Math.random()*.8;
+      const at=start+Math.random()*duration,peak=(.045+Math.random()*.09)*intensity;
+      gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(peak,at+.003);gain.gain.exponentialRampToValueAtTime(.001,at+.045);
+      source.connect(filter);filter.connect(gain);gain.connect(audio.destination);source.start(at);source.stop(at+.055);
+    }
+  }
+  function playReaction(text){
+    if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;
+    window.speechSynthesis.cancel();
+    const voice=new SpeechSynthesisUtterance(text);voice.lang=language==='en'?'en-US':'tr-TR';voice.rate=.88;voice.pitch=.82;voice.volume=.8;
+    const preferred=window.speechSynthesis.getVoices().find(item=>item.lang.toLowerCase().startsWith(language==='en'?'en':'tr'));if(preferred)voice.voice=preferred;
+    window.speechSynthesis.speak(voice);
+  }
   const messages={
     tr:{player:'Oyuncu',round:'TUR {n} / {total}',clue:'İPUCU {n}',guessPlaceholder:'Oyuncunun adını yaz…',timeLeft:'Kalan süre',correctTitle:'{name} doğru bildi!',correctCopy:'{score} puan kazandı.{bonus}',bonusCopy:' Rating bonusu: ×{multiplier}.',wrong:'“{guess}” doğru değil.',nextTurn:'Şimdi sıra {name}’de.',passed:'{name} pas geçti.',hintOpened:'Ek ipucu açıldı. Bu tahmin hakkı {score} puan.',allWrongTitle:'Bu turda doğru tahmin çıkmadı.',allWrongCopy:'Tur 0 puanla tamamlandı.',timeUpTitle:'Süre doldu!',timeUpCopy:'Son tahmin hakkının 20 saniyesi doldu. Tur 0 puanla tamamlandı.',turnTimeUp:'Süren doldu.',guess:'Tahmin et',requestHint:'Ek ipucu iste <span>−{score} puan</span>',pass:'Pas ver <span>→</span>',next:'Sonraki futbolcu <span>→</span>',showResult:'Maç sonucunu gör',matchComplete:'MAÇ TAMAMLANDI',matchFinished:'Maç tamamlandı',finalResult:'Final skoru',draw:'Maç berabere bitti.',won:'{name} maçı kazandı.',restart:'Yeni maç başlat <span>↻</span>',endMatch:'Maçı bitir',newMatch:'Yeni maç',hintLabel:'İPUCU {n}',position:'Mevki',article:'Oyuncu maddesi',guessCount:'eşleşme',guessMore:'eşleşme · daha fazla sonuç için birkaç harf daha yaz',poolStats:'Havuzda {total} oyuncu profili var. {open} profilde kariyer dönemi kaynakta halen açık görünüyor; bu sayı aktiflik için yaklaşık bir işarettir. Kulüp geçmişleri Wikidata ve OpenFootballBase açık verilerinden geliyor.',highScoreDate:{locale:'tr-TR'}},
     en:{player:'Player',round:'ROUND {n} / {total}',clue:'CLUE {n}',guessPlaceholder:'Type the player’s name…',timeLeft:'Time left',correctTitle:'{name} guessed correctly!',correctCopy:'Scored {score} points.{bonus}',bonusCopy:' Rating bonus: ×{multiplier}.',wrong:'“{guess}” is not correct.',nextTurn:'It’s {name}’s turn.',passed:'{name} passed.',hintOpened:'Extra clue revealed. This guess is now worth {score} points.',allWrongTitle:'Nobody guessed correctly this round.',allWrongCopy:'The round ends with 0 points.',timeUpTitle:'Time is up!',timeUpCopy:'The final 20-second guess window expired. The round ends with 0 points.',turnTimeUp:'Time expired.',guess:'Guess',requestHint:'Request a clue <span>−{score} points</span>',pass:'Pass <span>→</span>',next:'Next player <span>→</span>',showResult:'Show match results',matchComplete:'MATCH COMPLETE',matchFinished:'Match complete',finalResult:'Final score',draw:'The match is a draw.',won:'{name} wins the match.',restart:'Start a new match <span>↻</span>',endMatch:'End match',newMatch:'New match',hintLabel:'CLUE {n}',position:'Position',article:'Player profile',guessCount:'match',guessMore:'matches · type a few more letters to narrow it down',poolStats:'The pool has {total} player profiles. {open} profiles have an open career spell in the source data; this is only a rough indicator of activity. Club histories come from Wikidata and OpenFootballBase.',highScoreDate:{locale:'en-GB'}}
@@ -346,6 +375,7 @@
     if(isCorrect(match.profile,guess)){
       const winner=currentPlayer();const score=currentScore();match.scores[winner]+=score;
       const multiplier=ratingMultiplier(match.profile);
+      playApplause(match.revealed);
       endRound(t('correctTitle',{name:match.names[winner]}),t('correctCopy',{score,bonus:multiplier>1?t('bonusCopy',{multiplier}):''}),winner);
     }else advanceOpportunity(t('wrong',{guess}),'bad');
   }
@@ -360,7 +390,7 @@
     match.stage+=1;match.hintTaken=false;match.secondsLeft=TURN_SECONDS;$('#guessInput').value='';closeGuessSuggestions();
     const nextName=match.names[currentPlayer()];renderMatch(`${reason} ${t('nextTurn',{name:nextName})}`,kind);startRoundTimer();
   }
-  function passTurn(){if(!match||match.ended)return;advanceOpportunity(t('passed',{name:match.names[currentPlayer()]}));}
+  function passTurn(){if(!match||match.ended)return;playReaction(language==='en'?'Huh!':'Hıh!');advanceOpportunity(t('passed',{name:match.names[currentPlayer()]}));}
   function portraitMarkup(profile,small=false){
     const url=safeImageUrl(profile.photo);
     return `<div class="portrait ${small?'portrait-small':''}">${url?`<img src="${esc(url)}" alt="${esc(profile.name)}" loading="lazy" onerror="this.remove()">`:''}</div>`;
@@ -386,6 +416,7 @@
     return `<div class="answer-card"><div class="answer-info"><div class="answer-name-row">${portraitMarkup(profile,true)}<h3>${esc(profile.name)}</h3></div><p>${esc(countryName(profile.country||''))}</p>${sourceMeta}<div class="answer-clubs">${clubBadges(profile)}</div>${playerArticleMarkup(profile)}</div></div>`;
   }
   function endRound(title,copy,winner){
+    if(winner===null)playReaction(language==='en'?'Aww!':'Yaaa!');
     stopRoundTimer();match.ended=true;$('#guessForm').classList.add('is-hidden');$('#requestHint').classList.add('is-hidden');$('#passTurn').classList.add('is-hidden');$('#roundResult').classList.remove('is-hidden');
     match.result={title,copy,winner,score:winner===null?null:currentScore()};renderRoundResult();
     $('#gameMessage').textContent='';$('#nextRound').classList.remove('is-hidden');$('#nextRound').innerHTML=match.round+1>=match.total?t('showResult'):t('next');renderScoreRows();
