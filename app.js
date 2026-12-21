@@ -55,7 +55,7 @@
       clues=clues.slice(0,4);
       if(match?.difficulty==='easy'&&profile.playedInTurkey&&!profile.turkeyClubs?.some(club=>normalized(clues[0]||'').includes(normalized(club))))clues[0]=`This player played for a club in Türkiye. ${clues[0]||''}`.trim();
     }
-    if(match&&match.names.length>2)clues.push(...letterClues(profile,opportunityLimit(match)-4));
+    if(match&&match.names.length>2)clues.push(...letterClues(profile,2));
     return clues;
   }
   const staticEnglish={
@@ -66,7 +66,7 @@
     '#roundCount option[value="5"]':'5 rounds · quick match','#roundCount option[value="10"]':'10 rounds · full match',
     '#difficultyLabel':'Game mode','#difficulty option[value="normal"]':'Normal · full pool','#difficulty option[value="easy"]':'Easy',
     '#retiredLimitNote':'Players whose last recorded club spell ended in 2020 or earlier count as retired: at most 1 in 5 rounds and 2 in 10 rounds.','#timerNote':'Each guess opportunity has 20 seconds. The timer resets when a clue appears or the turn changes.',
-    '#multiPlayerRuleNote':'3 kişide puan 12’den, 4 kişide 25’ten başlar; her pas/yanlışta 2 azalır. İlk dört tahmin hakkından sonra ad ve soyad harf ipuçları açılır.','#twoPlayerRuleEyebrow':'2 PLAYERS · 4 GUESS CHANCES','#multiPlayerRuleCopy':'There are 6 guess chances with 3 players and 13 with 4. The score starts at 12 or 25 and drops by 2 after each pass or wrong answer. First-name and surname letter clues unlock after the fourth guess chance.',
+    '#multiPlayerRuleNote':'3 kişide puan 25’ten, 4 kişide 22’den başlar. Pas/yanlış 1, ek ipucu 2 puan düşürür; puan sıfırlanınca tur biter. İlk dört tahmin hakkından sonra ad ve soyad harf ipuçları açılır.','#twoPlayerRuleEyebrow':'2 PLAYERS · 4 GUESS CHANCES','#multiPlayerRuleCopy':'The score starts at 25 with 3 players and 22 with 4. Passing or a wrong answer costs 1 point; an extra clue costs 2. The round ends at 0. First-name and surname initial clues unlock after the first four guess chances.',
     '#startMatch':'Start match <span>→</span>','#scoringNote':'The first clue is free. Each extra clue reduces that guess’s points.',
     '.how-card .eyebrow':'HOW TO PLAY','.how-card h3':'More clues,<br>fewer points.','.how-card > p:not(.eyebrow)':'Pass or guess. Turns rotate between players, and the first player changes with each new footballer.','button[data-open-tab="rules"]':'See the scoring table <span>↗</span>',
     '.game-topline .eyebrow':'WHO IS THIS PLAYER?','#turnEyebrow':'YOUR TURN','.points-bubble small':'POINTS','#guessFieldLabel':'Your guess','#guessSubmit':'Guess','#matchScoreEyebrow':'MATCH SCORE','#matchScoreHeading':'Scoreboard','#scoreStepsHeading':'POINT VALUES','#bonusNote':'Rating 1–4: flashing star and ×5 bonus. Rating 5: steady star and ×2 bonus. The multiplier applies after the clue penalty.',
@@ -271,14 +271,12 @@
   function beginMatch(){
     const inputs=$$('[data-player-name]');
     const names=inputs.map((input,index)=>input.value.trim()||`${t('player')} ${index+1}`);
-    match={names,scores:names.map(()=>0),total:Number($('#roundCount').value),difficulty:$('#difficulty').value,round:-1,starter:0,stage:0,profile:null,retiredCount:0,revealed:1,hintTaken:false,ended:false,secondsLeft:TURN_SECONDS};
+    match={names,scores:names.map(()=>0),total:Number($('#roundCount').value),difficulty:$('#difficulty').value,round:-1,starter:0,stage:0,profile:null,retiredCount:0,revealed:1,hintTaken:false,remainingPoints:names.length===3?25:names.length>3?22:null,ended:false,secondsLeft:TURN_SECONDS};
     localStorage.setItem(MATCH_SIZE_KEY,String(match.total));
     localStorage.setItem(PLAYER_COUNT_KEY,String(names.length));
     $('#setupPanel').classList.add('is-hidden');$('#gamePanel').classList.remove('is-hidden');
     startRound();
   }
-  function opportunityLimit(target=match){return target?.names?.length>2?(target.names.length===3?6:13):4;}
-  function basePoints(target=match){return target?.names?.length>2?(target.names.length===3?12:25):POINTS[target?.stage]??0;}
   function startRound(){
     stopRoundTimer();
     if(match.round+1>=match.total){finishMatch();return;}
@@ -289,12 +287,12 @@
     startRoundTimer();
   }
   function currentPlayer(){return (match.starter+match.stage)%match.names.length;}
-  function currentBase(){return match.names.length>2?basePoints(match)-match.stage*2:POINTS[match.stage]??0;}
+  function currentBase(){return match.names.length>2?match.remainingPoints:POINTS[match.stage]??0;}
   function ratingGroup(profile){if(profile?.ratingBand==='1-4')return 'low';if(profile?.ratingBand==='6+')return 'normal';const rating=Number(profile?.rating);if(rating===5)return 'five';if(rating>=1&&rating<=4)return 'low';return 'normal';}
   function ratingMultiplier(profile){const group=ratingGroup(profile);return group==='low'?5:group==='five'?2:1;}
-  function currentScore(){return Math.max(0,currentBase()-(match.hintTaken?2:0))*ratingMultiplier(match.profile);}
+  function currentScore(){const cluePenalty=match.names.length<=2&&match.hintTaken?2:0;return Math.max(0,currentBase()-cluePenalty)*ratingMultiplier(match.profile);}
   function timerText(seconds){const minutes=Math.floor(seconds/60),remainder=seconds%60;return `${String(minutes).padStart(2,'0')}:${String(remainder).padStart(2,'0')}`;}
-  function updateRoundTimer(){const timer=$('#roundTimer');if(!match||match.ended)return;const left=Math.max(0,match.secondsLeft);timer.textContent=timerText(left);timer.classList.toggle('timer-warning',left<=10);timer.setAttribute('aria-label',`${t('timeLeft')}: ${left} ${language==='en'?'seconds':'saniye'}`);if(left===0){stopRoundTimer();if(match.stage>=opportunityLimit()-1){endRound(t('timeUpTitle'),t('timeUpCopy'),null);}else{advanceOpportunity(t('turnTimeUp'),'bad');}}}
+  function updateRoundTimer(){const timer=$('#roundTimer');if(!match||match.ended)return;const left=Math.max(0,match.secondsLeft);timer.textContent=timerText(left);timer.classList.toggle('timer-warning',left<=10);timer.setAttribute('aria-label',`${t('timeLeft')}: ${left} ${language==='en'?'seconds':'saniye'}`);if(left===0){stopRoundTimer();if(match.names.length<=2&&match.stage>=3){endRound(t('timeUpTitle'),t('timeUpCopy'),null);}else{advanceOpportunity(t('turnTimeUp'),'bad');}}}
   function startRoundTimer(){stopRoundTimer();updateRoundTimer();roundTimerInterval=window.setInterval(()=>{if(!match||match.ended){stopRoundTimer();return;}match.secondsLeft-=1;updateRoundTimer();},1000);}
   function stopRoundTimer(){if(roundTimerInterval!==null){window.clearInterval(roundTimerInterval);roundTimerInterval=null;}}
   function renderMatch(message='',kind=''){
@@ -316,10 +314,10 @@
     $('#passTurn').innerHTML=t('pass');
     $('#guessInput').placeholder=t('guessPlaceholder');$('#guessSubmit').textContent=t('guess');
     $('#gameHintList').innerHTML=clues.slice(0,activeClueIndex).map((clue,index)=>`<div class="revealed-hint"><span>${t('hintLabel',{n:index+1})}</span>${esc(clue)}</div>`).join('');
-    $('#scoreSteps').innerHTML=match.names.length>2?[...Array.from({length:opportunityLimit()},(_,index)=>basePoints(match)-index*2),0].map(value=>`<span>${value}</span>`).join(''):'<span>10</span><span>9 / 7</span><span>6 / 4</span><span>3 / 1</span><span>0</span>';
+    $('#scoreSteps').innerHTML=match.names.length>2?Array.from({length:match.remainingPoints+1},(_,index)=>`<span>${match.remainingPoints-index}</span>`).join(''):'<span>10</span><span>9 / 7</span><span>6 / 4</span><span>3 / 1</span><span>0</span>';
     $('#roundTimer').textContent=timerText(match.secondsLeft??TURN_SECONDS);$('#roundTimer').classList.toggle('timer-warning',(match.secondsLeft??TURN_SECONDS)<=10);
     const extraLetterClueLocked=match.names.length>2&&match.stage<4&&match.revealed>=4;
-    const hintAvailable=match.stage>0&&!match.hintTaken&&!extraLetterClueLocked&&match.revealed<clues.length;
+    const hintAvailable=match.stage>0&&!match.hintTaken&&!extraLetterClueLocked&&match.revealed<clues.length&&(match.names.length<=2||match.remainingPoints>2);
     $('#requestHint').classList.toggle('is-hidden',!hintAvailable);
     $('#passTurn').disabled=match.ended;
     $('#guessInput').focus({preventScroll:true});
@@ -339,11 +337,13 @@
     }else advanceOpportunity(t('wrong',{guess}),'bad');
   }
   function requestHint(){
-    if(!match||match.ended||match.hintTaken||match.revealed>=getClues(match.profile).length||(match.names.length>2&&match.stage<4&&match.revealed>=4))return;
+    if(!match||match.ended||match.hintTaken||match.revealed>=getClues(match.profile).length||(match.names.length>2&&(match.stage<4&&match.revealed>=4||match.remainingPoints<=2)))return;
+    if(match.names.length>2)match.remainingPoints-=2;
     match.revealed+=1;match.hintTaken=true;match.secondsLeft=TURN_SECONDS;$('#gameMessage').textContent=t('hintOpened',{score:currentScore()});$('#gameMessage').className='game-message';renderMatch($('#gameMessage').textContent,'');startRoundTimer();
   }
   function advanceOpportunity(reason,kind=''){
-    if(match.stage>=opportunityLimit()-1){endRound(t('allWrongTitle'),t('allWrongCopy'),null);return;}
+    if(match.names.length>2){match.remainingPoints-=1;if(match.remainingPoints<=0){endRound(t('allWrongTitle'),t('allWrongCopy'),null);return;}}
+    else if(match.stage>=3){endRound(t('allWrongTitle'),t('allWrongCopy'),null);return;}
     match.stage+=1;match.hintTaken=false;match.secondsLeft=TURN_SECONDS;$('#guessInput').value='';closeGuessSuggestions();
     const nextName=match.names[currentPlayer()];renderMatch(`${reason} ${t('nextTurn',{name:nextName})}`,kind);startRoundTimer();
   }
