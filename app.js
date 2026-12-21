@@ -199,6 +199,7 @@
   function aliasesFor(profile){ return [profile.name, ...(profile.aliases || [])].map(normalized).filter(Boolean); }
   let visibleSuggestions=[];
   let activeSuggestion=-1;
+  const nameTokens=name=>String(name).split(/[\s\-'’‐‑‒–—]+/).map(normalized).filter(Boolean);
   function closeGuessSuggestions(){
     $('#guessSuggestionMenu').classList.add('is-hidden');
     $('#guessInput').setAttribute('aria-expanded','false');
@@ -212,7 +213,7 @@
     if(query.length<2){closeGuessSuggestions();return;}
     const matches=nameSuggestionPool.filter(item=>{
       const names=[item.name,...item.aliases];
-      return names.some(name=>normalized(name).startsWith(query)||String(name).trim().split(/\s+/).some(part=>normalized(part).startsWith(query)));
+      return names.some(name=>normalized(name).startsWith(query)||nameTokens(name).some(part=>part.startsWith(query)));
     });
     if(!matches.length){closeGuessSuggestions();return;}
     visibleSuggestions=matches.slice(0,10);
