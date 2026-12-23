@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111a2a">
   <title>Fantastik — Marvel Karakter Tahmin Oyunu</title>
-  <link rel="stylesheet" href="marvel.css?v=name-complete-1">
-  <script src="marvel.js?v=name-complete-1" defer></script>
+  <link rel="stylesheet" href="marvel.css?v=suggestions-2">
+  <script src="marvel.js?v=suggestions-2" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -33,7 +33,7 @@
           <div class="turn-head"><div><p class="eyebrow">SIRADAKİ OYUNCU</p><h2 id="turnName">Oyuncu 1</h2></div><div class="points"><b id="points">13</b><small>PUAN</small></div></div>
           <div class="clue"><div><span id="clueNo">İPUCU 1 / 5</span><span id="clueValue">13 puan</span></div><p id="clueText"></p></div>
           <div id="hintList" class="revealed-hints"></div>
-          <form id="guessForm"><label for="guess">Karakter tahminin</label><div class="guess-row"><input id="guess" list="characterSuggestions" autocomplete="off" placeholder="Karakter adını yaz…" required><datalist id="characterSuggestions"></datalist><button class="button primary" type="submit">Tahmin et</button></div></form>
+          <form id="guessForm"><label for="guess">Karakter tahminin</label><div class="guess-row"><div class="guess-entry"><input id="guess" autocomplete="off" aria-autocomplete="list" aria-controls="characterSuggestions" aria-expanded="false" placeholder="Karakter adını yaz…" required><div id="characterSuggestions" class="character-suggestions is-hidden"><div id="characterSuggestionOptions" role="listbox"></div></div></div><button class="button primary" type="submit">Tahmin et</button></div></form>
           <div id="gameActions" class="game-actions"><button id="requestHint" class="button secondary">Ek ipucu iste <span>−2 puan</span></button><button id="pass" class="button ghost">Pas ver <span>→</span></button></div>
           <p id="message" class="message" aria-live="polite"></p>
           <div id="result" class="result is-hidden"></div>
