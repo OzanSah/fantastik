@@ -338,7 +338,7 @@
     const profiles=match?.difficulty==='easy'?all.filter(profile=>[7,8,9].includes(Number(profile.adminRating))):all;
     const choices=profiles.filter(profile=>profile.id!==previousId);
     const noImmediateRepeat=choices.length ? choices : profiles;
-    const retiredLimit=match?.total===5?1:match?.total===10?2:Infinity;
+    const retiredLimit=match?.difficulty==='easy'?Infinity:match?.total===5?1:match?.total===10?2:Infinity;
     const eligible=noImmediateRepeat.filter(profile=>!isRetiredByCareerHistory(profile)||match.retiredCount<retiredLimit);
     const pool=eligible.length?eligible:noImmediateRepeat;
     if(!pool.length) return null;
