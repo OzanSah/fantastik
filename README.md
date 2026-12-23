@@ -6,9 +6,10 @@ Tarayıcıda çalışan, Marvel karakterlerini metin ipuçlarından tahmin etti�
 
 - 1–4 kişiyle oynanabilir; katılımcı sayısı, Kolay/Normal zorluk ve 5/10 tur seçilir.
 - Her soruda zordan kolaya sıralanmış beş metin ipucu bulunur.
-- Her tahmin hakkı 20 saniyedir. Yanlış cevap, pas veya süre aşımı sırayı sonraki kişiye geçirip yeni ipucunu açar.
-- Doğru cevap puanı ipucu sırasına göre 13, 10, 7, 4 veya 1’dir.
-- Tur sonunda cevap ekranda gösterilir; görsel dosyası indirilmez veya depoya eklenmez.
+- Her tahmin hakkı 20 saniyedir; son 5 saniyede sesli geri sayım çalar. Yanlış cevap, pas veya süre aşımı sırayı sonraki kişiye geçirip yeni ipucunu açar.
+- Ek ipucu isteği aynı oyuncuda kalır, süreyi yeniler ve o tahmin hakkının puanından 2 düşürür.
+- Doğru cevap puanı 13, 10, 7, 4 ve 1 basamaklarında azalır. Doğru/yanlış cevapta sesli ve konuşmalı geri bildirim verilir.
+- Her turun sonunda cevap kartı açılır; maç bitince kazanan ve final skoru görünür. En iyi 3 toplam skor tarayıcıda saklanır.
 
 Soru havuzunu ve ipuçlarını `marvel.js` içindeki `easy` ve `normal` listelerinden düzenleyebilirsiniz. Her karakter kaydı bir cevap, kabul edilen adlar ve tam beş ipucu içerir.
 

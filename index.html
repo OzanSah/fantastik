@@ -13,7 +13,8 @@
     <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">F!</span><span><strong>Fantastik</strong><small>Marvel karakter tahmin oyunu · hayran yapımı</small></span></a><span class="back-link">20 SANİYE · 5 İPUCU</span></header>
     <main>
       <section class="intro"><div><p class="eyebrow">BEŞ İPUCU · GERİ SAYIM · ARKADAŞLARLA</p><h1>Kim bu <em>karakter?</em></h1></div><p>İpuçları zordan kolaya açılır. Cevabı erken bilen daha çok puan alır.</p></section>
-      <section id="setup" class="panel setup">
+      <section id="setup" class="setup-layout">
+        <div class="panel setup">
         <div><p class="eyebrow">OYUNU KUR</p><h2>Kimler oynuyor?</h2></div>
         <div class="setup-grid">
           <label>Katılımcı sayısı<select id="playerCount"><option value="1">1 kişi</option><option value="2" selected>2 kişi</option><option value="3">3 kişi</option><option value="4">4 kişi</option></select></label>
@@ -22,20 +23,23 @@
         </div>
         <div id="playerInputs" class="player-inputs"></div>
         <button id="start" class="button primary">Oyunu başlat <span>→</span></button>
-        <p class="note">Her tahmin hakkı 20 saniye. Süre dolunca sıra geçer ve sonraki ipucu açılır. Yanlış cevapta da sıra değişir.</p>
+        <p class="note">Her tahmin hakkı 20 saniye. İpucu açılınca veya sıra değişince sayaç yenilenir. Ek ipucu puanı düşürür.</p>
+        </div>
+        <aside class="panel how-card"><div class="mini-pitch"><span class="pitch-circle"></span><span class="pitch-line"></span><b>13</b><b>10</b><b>7</b><b>1</b></div><p class="eyebrow">NASIL OYNANIR?</p><h3>İpuçları açıldıkça<br>puan azalır.</h3><p>Pas ver ya da tahmin et. Her yeni karakterde ilk başlayan oyuncu değişir.</p><div id="highScores" class="high-scores"></div></aside>
       </section>
-      <section id="game" class="game is-hidden">
+      <section id="game" class="game-layout is-hidden">
         <article class="panel play-panel">
-          <div class="game-head"><span id="roundLabel" class="round-chip">TUR 1 / 5</span><span id="timer" class="timer">00:20</span><button id="end" class="quiet">Oyunu bitir</button></div>
-          <div class="turn-head"><div><p class="eyebrow">SIRA</p><h2 id="turnName">Oyuncu 1</h2></div><div class="points"><b id="points">10</b><small>PUAN</small></div></div>
+          <div class="game-head"><span id="roundLabel" class="round-chip">TUR 1 / 5</span><span id="timer" class="timer">00:20</span><button id="end" class="quiet">Maçı bitir</button></div>
+          <div class="turn-head"><div><p class="eyebrow">SIRA</p><h2 id="turnName">Oyuncu 1</h2></div><div class="points"><b id="points">13</b><small>PUAN</small></div></div>
           <div class="clue"><div><span id="clueNo">İPUCU 1 / 5</span><span id="clueValue">13 puan</span></div><p id="clueText"></p></div>
-          <form id="guessForm"><label for="guess">Tahminin</label><div class="guess-row"><input id="guess" autocomplete="off" placeholder="Karakter adını yaz…" required><button class="button primary" type="submit">Tahmin et</button></div></form>
-          <button id="pass" class="button secondary">Pas ver <span>→</span></button>
+          <div id="hintList" class="revealed-hints"></div>
+          <form id="guessForm"><label for="guess">Karakter tahminin</label><div class="guess-row"><input id="guess" autocomplete="off" placeholder="Karakter adını yaz…" required><button class="button primary" type="submit">Tahmin et</button></div></form>
+          <div id="gameActions" class="game-actions"><button id="requestHint" class="button secondary">Ek ipucu iste <span>−2 puan</span></button><button id="pass" class="button ghost">Pas ver <span>→</span></button></div>
           <p id="message" class="message" aria-live="polite"></p>
           <div id="result" class="result is-hidden"></div>
-          <button id="next" class="button primary is-hidden">Sonraki soru →</button>
+          <button id="next" class="button primary wide is-hidden">Sonraki karakter →</button>
         </article>
-        <aside class="panel scoreboard"><p class="eyebrow">SKOR TABLOSU</p><h3>Maç skoru</h3><div id="scores"></div><p class="note">Doğru cevap puanı: ipucu 1’de 13, sonra 10, 7, 4 ve 1.</p></aside>
+        <aside class="panel scoreboard"><p class="eyebrow">MAÇ SKORU</p><h3>Skor tablosu</h3><div id="scores"></div><div class="score-divider"></div><button id="nextSide" class="button primary wide is-hidden">Sonraki karakter →</button><p class="eyebrow steps-label">PUAN BASAMAKLARI</p><div class="score-steps"><span>13</span><span>10</span><span>7</span><span>4</span><span>1</span></div><p class="note">Ek ipucu isteği bu tahmin hakkının puanından 2 düşürür.</p></aside>
       </section>
       <section class="rules"><p class="eyebrow">NASIL OYNANIR?</p><p>Her turda bir karakter ve beş ipucu var. Her oyuncunun tahmin hakkı 20 saniye sürer. Yanlış cevap veya pas sırasında sıra sonraki oyuncuya geçer. Beşinci ipucundan sonra cevap açılır.</p></section>
     </main>
