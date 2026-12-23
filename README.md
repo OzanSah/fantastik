@@ -1,4 +1,4 @@
-# Marvel Karakter Tahmin Oyunu
+# Fantastik — Marvel Karakter Tahmin Oyunu
 
 Tarayıcıda çalışan, Marvel karakterlerini metin ipuçlarından tahmin ettiğiniz hayran yapımı oyun. Kurulum gerektirmez: `index.html` dosyasını açın veya GitHub Pages üzerinden yayımlayın.
 
@@ -18,6 +18,6 @@ Oyun Marvel ile bağlantılı değildir; Marvel adı ve karakter adları yalnız
 
 Wikipedia’da görünen bir görselin orada bulunması, görselin serbestçe yeniden yayımlanabileceği anlamına gelmez. Görsel eklemek isterseniz dosyanın kendi lisansını kontrol edip, oyun ve GitHub’da yeniden yayımlamaya açık bir lisansa sahip olan görselleri kullanın. Bu sürüme üçüncü taraf Marvel görseli eklenmemiştir.
 
-## GitHub Pages
+## Oyunu aç
 
-Depo ayarlarında **Pages → Deploy from a branch → main / root** seçin. Yayımdan sonra depo URL’si ana oyun sayfasını açar.
+[Fantastik’i oyna](https://ozansah.github.io/fantastik/)
